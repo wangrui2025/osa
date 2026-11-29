@@ -428,3 +428,9 @@ for (const ds of [3,4,7,8,9,10,11]) {
 | 2026-06-17 | 修复 §14.6：删 `.slide-contents { height: 100% }`（commit `f72145b`） |
 
 Feature-level goals and protected semantics: [Feature Design](docs/design/features/README.md). This file retains its existing ownership and history.
+
+## 实质 UI 改造验收
+
+重大页面、布局或交互变更先定位本地 Design/Wish 和读者任务，参考 [Topinspo Design Vocabulary](https://topinspo.design/vocabulary) 或 [Web Interface Guidelines](https://vercel.com/design/guidelines) 等适用实例，记录具体问题、选用或拒绝的原则及可观察目标；不照搬参考站皮肤或新增重复 token。授权的共享设计标准可用时一并读取，本地设计与内容权威不变。
+
+论文、海报和幻灯片保留各自阅读任务及原定打印/投影比例；检查长标题、公式、双语切换、实际导航和适用的打印结果，不把普通网页布局强加于海报。 按 [现有验收入口](docs/development.md) 对比同条件改造前后，检查桌面 1440×900、Chrome 手机 440×956 CSS px/DPR3/触控以及适用主题、极端内容与状态，实际完成读者操作。PR 或任务记录包含准确候选、参考取舍、真实截图/测试、缺陷和未验证项；重大或审美不确定改造须独立复核，保留已有明确用户签收门禁。缺适用证据或重大缺陷不能标视觉 PASS；自检、独立审阅、真人认可和构建/部署分开。小改轻量验证，不因本规则新建 CI、修改托管配置或强制改版。
