@@ -1,4 +1,7 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
+
+const port = Number(process.env.PLAYWRIGHT_TEST_PORT || 3333);
+const previewOrigin = 'http://localhost:' + port;
 
 export default defineConfig({
   testDir: './e2e',
@@ -9,19 +12,17 @@ export default defineConfig({
   reporter: 'list',
   outputDir: './test-results/browser',
   use: {
-    baseURL: 'http://localhost:3333/osa/',
+    baseURL: previewOrigin + '/osa/',
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'webkit', testMatch: /site-standards\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
+    {name:'chromium-desktop',use:{browserName:'chromium',channel:process.env.CI?undefined:'chrome',viewport:{width:1440,height:900}}},
+    {name:'webkit-tablet',use:{browserName:'webkit',viewport:{width:1376,height:1032},deviceScaleFactor:2,isMobile:true,hasTouch:true}},
+    {name:'webkit-mobile',use:{browserName:'webkit',viewport:{width:440,height:956},deviceScaleFactor:3,isMobile:true,hasTouch:true}},
   ],
   webServer: {
-    command: 'npx astro preview --port 3333',
-    url: 'http://localhost:3333/osa/',
+    command: 'npx astro preview --port ' + port,
+    url: previewOrigin + '/osa/',
     reuseExistingServer: !process.env.CI,
   },
 });

@@ -9,7 +9,8 @@ test.describe('OSA A/B explorable paper prototypes', () => {
     const aGeometry = await a.locator('[data-geometry-lab]').innerText();
     const aVideoY = await a.locator('.study-video-block').evaluate(el => el.getBoundingClientRect().top);
     const aFlowY = await a.locator('.study-flow-block').evaluate(el => el.getBoundingClientRect().top);
-    expect(Math.abs(aVideoY - aFlowY)).toBeLessThan(3);
+    if (page.viewportSize()!.width <= 950) expect(aVideoY).toBeLessThan(aFlowY);
+    else expect(Math.abs(aVideoY - aFlowY)).toBeLessThan(3);
 
     await page.goto('en/explore/network-first/');
     const b = page.locator('[data-osa-study]');
@@ -60,7 +61,7 @@ test.describe('OSA A/B explorable paper prototypes', () => {
   });
 
   test('mobile Chinese page keeps the controls readable without horizontal overflow', async ({ page }) => {
-    await page.setViewportSize({ width: 440, height: 956 });
+    test.skip(page.viewportSize()?.width !== 440, 'portrait phone layout assertion');
     await page.goto('zh/explore/video-first/');
     await expect(page.getByRole('heading', { name: '从一次心跳开始。' })).toBeVisible();
     await expect(page.getByText('最小奇异值', { exact: true })).toBeVisible();

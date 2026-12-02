@@ -135,90 +135,88 @@ async function checkDates(page: any) {
 
 for (const route of routes) {
   const family = familyFor(route);
-  for (const width of [1280, 440]) {
-    const themes = ['redirect','poster','slides','slide-wrapper'].includes(family) ? ['light'] : ['light','dark'];
-    for (const theme of themes) test(`${route.url} ${width}px ${theme}: real shared roles, dates, and overflow`, async ({ page }, info) => {
-      test.setTimeout(60000);
-      await page.setViewportSize({width,height:956});
-      await page.emulateMedia({colorScheme:theme as 'light'|'dark',reducedMotion:'reduce'});
-      await page.addInitScript(value => localStorage.setItem('theme', value), theme);
-      const errors: string[] = [];
-      page.on('pageerror', error => errors.push(error.message));
-      if (route.redirect) {
-        await page.goto(route.url);
-        await page.waitForURL(url => url.pathname === route.redirect);
-        // Only the subsequent fallback fixture removes refresh. Original navigation was exercised above.
-        await page.route('**'+route.url, intercepted => intercepted.fulfill({contentType:'text/html',body:fs.readFileSync(path.join('dist',route.file),'utf8').replace(/<meta\b[^>]*http-equiv="refresh"[^>]*>/i,'')}));
-      }
-      const response = await page.goto(route.url);
-      expect(response?.status()).toBe(200);
-      await page.evaluate(() => document.fonts.ready);
-      await settle(page);
-      const measurement = await readText(page);
-      await info.attach('initial-text-and-canonical-roles', {body:JSON.stringify(measurement),contentType:'application/json'});
-      assertText(measurement, family === 'poster' || family === 'slides');
-      const dates = await checkDates(page), probes = [], states = [];
-      if (family === 'poster') {
-        const wrapper = await page.locator('.osa-poster-wrapper').boundingBox();
-        expect(wrapper!.x).toBeGreaterThanOrEqual(0);
-        expect(wrapper!.x + wrapper!.width).toBeLessThanOrEqual(width + 2);
-        probes.push(await perturb(page,'.osa-poster-section-body','--osa-poster-text-body','47pt','fontSize'));
-        probes.push(await perturb(page,'.osa-poster-column-inner','--osa-poster-space-unit','.011in','gap'));
-        probes.push(await perturb(page,'.osa-poster-wrapper','--osa-poster-width','83in','width'));
-        probes.push(await perturb(page,'.osa-poster-section-body','--osa-font-body','monospace','fontFamily'));
-      } else if (family === 'slides') {
-        probes.push(await perturb(page,'.method-title-group h1','--osa-slide-text-heading','55px','fontSize'));
-        probes.push(await perturb(page,'.slide-track','--osa-slide-space-unit','1.1px','gap'));
-        probes.push(await perturb(page,'.slide','--osa-slide-width','1910px','width'));
-        probes.push(await perturb(page,'.slide','--osa-font-body','monospace','fontFamily'));
-      } else if (family === 'slide-wrapper') {
-        probes.push(await perturb(page,'.controls','--osa-explainer-text-meta','13px','fontSize'));
-        probes.push(await perturb(page,'.controls','--osa-space-unit','.3rem','gap'));
-        probes.push(await perturb(page,'.controls','--osa-font-ui','monospace','fontFamily'));
-        const frame = page.locator('#slides-iframe').contentFrame();
-        await expect(frame.locator('.slide')).toHaveCount(12);
-        const child = page.frames().find(frame => frame.url().includes('/slides-raw'))!;
-        assertText(await readText(child), true);
-        await page.locator('#zoom-in').click(); await expect(page.locator('#zoom-level')).toHaveText('20%');
-        await page.locator('#zoom-fit').click();
-      } else if (family === 'study') {
-        const comparison = !!await page.locator('.comparison-shell').count();
-        probes.push(await perturb(page,'.osa-study','--osa-study-text-body','17px','fontSize'));
-        probes.push(await perturb(page,'.osa-study','--osa-font-ui','monospace','fontFamily'));
-        // The responsive horizontal gutter is independently owned by --osa-space-gutter.
-        // Verify a real --osa-space-unit consumer on both study variants instead.
-        probes.push(await perturb(page,comparison ? '.comparison-shell' : '.study-intro','--osa-space-unit','.3rem','paddingBottom'));
-        probes.push(await perturb(page,comparison ? '.comparison-shell' : '.study-main', comparison ? '--osa-width-comparison' : '--osa-width-study','16rem','maxWidth'));
-        probes.push(await perturb(page,comparison ? '.comparison-hero h1' : '.study-intro h1','--osa-leading-display','1.2','lineHeight'));
-        if (!comparison) {
-          for (const node of ['apfe','osu']) {
-            await page.locator(`[data-study-node="${node}"]`).click();
-            const state = await readText(page); assertText(state); states.push({name:'node-'+node,measurement:state});
-          }
-          for (const summary of await page.locator('details > summary').all()) await summary.click();
-          const expanded = await readText(page); assertText(expanded); states.push({name:'details-expanded',measurement:expanded});
-          await page.screenshot({path:info.outputPath('details-expanded.png'),fullPage:true});
+  const themes = ['redirect','poster','slides','slide-wrapper'].includes(family) ? ['light'] : ['light','dark'];
+  for (const theme of themes) test(`${route.url} ${theme}: real shared roles, dates, and overflow`, async ({ page }, info) => {
+    test.setTimeout(60000);
+    const width = page.viewportSize()!.width;
+    await page.emulateMedia({colorScheme:theme as 'light'|'dark',reducedMotion:'reduce'});
+    await page.addInitScript(value => localStorage.setItem('theme', value), theme);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    if (route.redirect) {
+      await page.goto(route.url);
+      await page.waitForURL(url => url.pathname === route.redirect);
+      // Only the subsequent fallback fixture removes refresh. Original navigation was exercised above.
+      await page.route('**'+route.url, intercepted => intercepted.fulfill({contentType:'text/html',body:fs.readFileSync(path.join('dist',route.file),'utf8').replace(/<meta\b[^>]*http-equiv="refresh"[^>]*>/i,'')}));
+    }
+    const response = await page.goto(route.url);
+    expect(response?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    await settle(page);
+    const measurement = await readText(page);
+    await info.attach('initial-text-and-canonical-roles', {body:JSON.stringify(measurement),contentType:'application/json'});
+    assertText(measurement, family === 'poster' || family === 'slides');
+    const dates = await checkDates(page), probes = [], states = [];
+    if (family === 'poster') {
+      const wrapper = await page.locator('.osa-poster-wrapper').boundingBox();
+      expect(wrapper!.x).toBeGreaterThanOrEqual(0);
+      expect(wrapper!.x + wrapper!.width).toBeLessThanOrEqual(width + 2);
+      probes.push(await perturb(page,'.osa-poster-section-body','--osa-poster-text-body','47pt','fontSize'));
+      probes.push(await perturb(page,'.osa-poster-column-inner','--osa-poster-space-unit','.011in','gap'));
+      probes.push(await perturb(page,'.osa-poster-wrapper','--osa-poster-width','83in','width'));
+      probes.push(await perturb(page,'.osa-poster-section-body','--osa-font-body','monospace','fontFamily'));
+    } else if (family === 'slides') {
+      probes.push(await perturb(page,'.method-title-group h1','--osa-slide-text-heading','55px','fontSize'));
+      probes.push(await perturb(page,'.slide-track','--osa-slide-space-unit','1.1px','gap'));
+      probes.push(await perturb(page,'.slide','--osa-slide-width','1910px','width'));
+      probes.push(await perturb(page,'.slide','--osa-font-body','monospace','fontFamily'));
+    } else if (family === 'slide-wrapper') {
+      probes.push(await perturb(page,'.controls','--osa-explainer-text-meta','13px','fontSize'));
+      probes.push(await perturb(page,'.controls','--osa-space-unit','.3rem','gap'));
+      probes.push(await perturb(page,'.controls','--osa-font-ui','monospace','fontFamily'));
+      const frame = page.locator('#slides-iframe').contentFrame();
+      await expect(frame.locator('.slide')).toHaveCount(12);
+      const child = page.frames().find(frame => frame.url().includes('/slides-raw'))!;
+      assertText(await readText(child), true);
+      await page.locator('#zoom-in').click(); await expect(page.locator('#zoom-level')).toHaveText('20%');
+      await page.locator('#zoom-fit').click();
+    } else if (family === 'study') {
+      const comparison = !!await page.locator('.comparison-shell').count();
+      probes.push(await perturb(page,'.osa-study','--osa-study-text-body','17px','fontSize'));
+      probes.push(await perturb(page,'.osa-study','--osa-font-ui','monospace','fontFamily'));
+      // The responsive horizontal gutter is independently owned by --osa-space-gutter.
+      // Verify a real --osa-space-unit consumer on both study variants instead.
+      probes.push(await perturb(page,comparison ? '.comparison-shell' : '.study-intro','--osa-space-unit','.3rem','paddingBottom'));
+      probes.push(await perturb(page,comparison ? '.comparison-shell' : '.study-main', comparison ? '--osa-width-comparison' : '--osa-width-study','16rem','maxWidth'));
+      probes.push(await perturb(page,comparison ? '.comparison-hero h1' : '.study-intro h1','--osa-leading-display','1.2','lineHeight'));
+      if (!comparison) {
+        for (const node of ['apfe','osu']) {
+          await page.locator(`[data-study-node="${node}"]`).click();
+          const state = await readText(page); assertText(state); states.push({name:'node-'+node,measurement:state});
         }
+        for (const summary of await page.locator('details > summary').all()) await summary.click();
+        const expanded = await readText(page); assertText(expanded); states.push({name:'details-expanded',measurement:expanded});
+        await page.screenshot({path:info.outputPath('details-expanded.png'),fullPage:true});
+      }
+    } else {
+      probes.push(await perturb(page,'body','--osa-font-body','monospace','fontFamily'));
+      probes.push(await perturb(page,'body','--osa-text-body','18px','fontSize'));
+      probes.push(await perturb(page,'body','--osa-leading-body','1.7','lineHeight'));
+      if (family === 'fallback') {
+        probes.push(await perturb(page,'body','--osa-space-unit','.3rem','paddingLeft'));
+        probes.push(await perturb(page,'p','--osa-width-caption','4em','maxWidth'));
       } else {
-        probes.push(await perturb(page,'body','--osa-font-body','monospace','fontFamily'));
-        probes.push(await perturb(page,'body','--osa-text-body','18px','fontSize'));
-        probes.push(await perturb(page,'body','--osa-leading-body','1.7','lineHeight'));
-        if (family === 'fallback') {
-          probes.push(await perturb(page,'body','--osa-space-unit','.3rem','paddingLeft'));
-          probes.push(await perturb(page,'p','--osa-width-caption','4em','maxWidth'));
-        } else {
-          const content = page.locator('main .max-w-page, main.max-w-page').first();
-          await content.evaluate(element => element.setAttribute('data-consumer-probe','page-width'));
-          probes.push(await perturb(page,'[data-consumer-probe]','--osa-width-page','16rem','maxWidth'));
-          probes.push(await perturb(page,'[data-consumer-probe]','--osa-space-unit','.3rem','paddingLeft'));
-          await content.evaluate(element => element.removeAttribute('data-consumer-probe'));
-        }
+        const content = page.locator('main .max-w-page, main.max-w-page').first();
+        await content.evaluate(element => element.setAttribute('data-consumer-probe','page-width'));
+        probes.push(await perturb(page,'[data-consumer-probe]','--osa-width-page','16rem','maxWidth'));
+        probes.push(await perturb(page,'[data-consumer-probe]','--osa-space-unit','.3rem','paddingLeft'));
+        await content.evaluate(element => element.removeAttribute('data-consumer-probe'));
       }
-      expect(errors).toEqual([]);
-      await page.screenshot({path:info.outputPath('page.png'),fullPage:family !== 'poster'});
-      await info.attach('computed-evidence',{contentType:'application/json',body:Buffer.from(JSON.stringify({route,width,theme,family,mode:route.redirect?'fallback after original redirect':'unmodified route',measurement,dates,probes,states},null,2))});
-    });
-  }
+    }
+    expect(errors).toEqual([]);
+    await page.screenshot({path:info.outputPath('page.png'),fullPage:family !== 'poster'});
+    await info.attach('computed-evidence',{contentType:'application/json',body:Buffer.from(JSON.stringify({route,width,theme,family,mode:route.redirect?'fallback after original redirect':'unmodified route',measurement,dates,probes,states},null,2))});
+  });
 }
 
 test('the browser guard rejects an unowned article even when its surrounding shell is compliant', async ({page}) => {
@@ -232,6 +230,8 @@ test('the browser guard rejects an unowned article even when its surrounding she
 });
 
 for (const lang of ['en','zh']) test(`${lang} poster preserves all four columns and its physical print surface`, async ({page,browserName}, info) => {
+  // Keep the print/canvas fixture on one project per engine.
+  test.skip(info.project.name==="webkit-tablet", "separate print/canvas dimensions");
   test.setTimeout(90000);
   await page.setViewportSize({width:1440,height:956});
   await page.goto(`/osa/${lang}/poster/`);
@@ -269,6 +269,8 @@ for (const lang of ['en','zh']) test(`${lang} poster preserves all four columns 
 });
 
 for (const viewport of [{width:1920,height:1080},{width:1366,height:700},{width:1280,height:800}]) test(`slides retain all 12 canvases, title anchors and logo clearance at ${viewport.width}×${viewport.height}`, async ({page},info) => {
+  // Keep the print/canvas fixture on one project per engine.
+  test.skip(info.project.name==="webkit-tablet", "separate print/canvas dimensions");
   test.setTimeout(90000);
   await page.setViewportSize(viewport);
   await page.goto('/osa/slides-raw/');
