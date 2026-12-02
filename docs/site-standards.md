@@ -63,7 +63,7 @@ npx playwright test
 
 本地 source/output guard 拒绝孤立 owner、裸字号、裸间距、不存在的 token、非标准日期以及没有布局入口的 HTML；单测包含好 shell 中的坏正文、未知 token、裸日期、年月精度、闰年与时区负例。`test-results/standards/route-inventory.json` 记录实际18页及加载链。
 
-真实浏览器的 `e2e/site-standards.spec.ts` 在 Chromium 与 WebKit 分别覆盖每份 HTML 的1280×956和440×956；可换主题的页面也覆盖两种主题。它收集可见文字的字体、字号、字重和行距，检查横向溢出/祖先裁切，验证时间标签与真实跳转，再对实际正文、间距、宽度做 token 扰动并恢复。宽度干预必须真实改变页面元素矩形；每次改与恢复均跨渲染帧测量。原始 slides 及 iframe 内文都进入检查；实验节点和 details 使用真实点击打开。
+真实浏览器的 `e2e/site-standards.spec.ts` 以 [Dev 中规定的三个设备/浏览器组合](development.md)覆盖每份 HTML；可换主题的页面也覆盖两种主题。它收集可见文字的字体、字号、字重和行距，检查横向溢出/祖先裁切，验证时间标签与真实跳转，再对实际正文、间距、宽度做 token 扰动并恢复。宽度干预必须真实改变页面元素矩形；每次改与恢复均跨渲染帧测量。原始 slides 及 iframe 内文都进入检查；实验节点和 details 使用真实点击打开。
 
 额外验收包括两语言海报四列无裁切、完整 footer、84×42in 打印几何和单页 PDF；12张幻灯片在1920×1080、1366×700、1280×800的单次缩放、标题锚点与校徽间距。截图与 computed JSON/PDF 是视觉审查输入；浏览器脚本跑通后仍需检查实际截图，不以构建成功代替视觉确认。
 
