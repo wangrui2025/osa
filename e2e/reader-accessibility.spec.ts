@@ -94,22 +94,25 @@ test('paper action links and BibTeX remain readable and keyboard accessible', as
   }
 });
 
-test('each citation copies only its own BibTeX, with the OSA paper first', async ({ page }) => {
+test('each BibTeX block copies both citations in order, with OSA first', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: async (value: string) => { document.body.dataset.copiedText = value; } },
     });
   });
-  const keys = ['Wang_2026_CVPR', 'Wang_ICCV25_GDKVM', 'OSA_website', 'GDKVM_website'];
+  const groups = [
+    { id: 'bibtex-content', headers: ['@InProceedings{Wang_2026_CVPR,', '@InProceedings{Wang_ICCV25_GDKVM,'] },
+    { id: 'bibtex-websites', headers: ['@misc{OSA_website,', '@misc{GDKVM_website,'] },
+  ];
   for (const lang of ['en', 'zh']) {
     await page.goto(`${lang}/`);
-    const entries = page.locator('article:has(button[data-copy-target])');
-    await expect(entries).toHaveCount(keys.length);
-    for (const [i, key] of keys.entries()) {
+    const entries = page.locator('#bibtex article');
+    await expect(entries).toHaveCount(2);
+    await expect(page.locator('#bibtex pre')).toHaveCount(2);
+    for (const [i, { id, headers }] of groups.entries()) {
       const entry = entries.nth(i);
-      const code = entry.locator('pre code');
-      const value = await code.innerText();
-      expect(value.split('\n')[0]).toBe(`@${i < 2 ? 'InProceedings' : 'misc'}{${key},`);
+      const value = await entry.locator(`pre code#${id}`).innerText();
+      expect(value.split('\n\n').map(item => item.split('\n')[0])).toEqual(headers);
       const button = entry.getByRole('button');
       await button.press('Enter');
       await expect(page.locator('body')).toHaveAttribute('data-copied-text', value);
