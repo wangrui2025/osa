@@ -7,6 +7,7 @@ document.addEventListener('error', (event) => {
   }
 }, true);
 
+const resetTimers = new WeakMap<Element, number>();
 document.addEventListener('click', (event: Event) => {
   const target = event.target as HTMLElement;
 
@@ -31,19 +32,20 @@ document.addEventListener('click', (event: Event) => {
     if (!source) return;
 
     const text = source.innerText;
-    const flashLabel = (iconName: string, message: string) => {
-      const icon = copyBtn.querySelector('.copy-icon');
+    const flashLabel = (success: boolean) => {
       const span = copyBtn.querySelector('span');
-      if (icon) icon.setAttribute('name', iconName);
-      if (span) span.textContent = message;
-      setTimeout(() => {
-        if (icon) icon.setAttribute('name', 'lucide:copy');
-        if (span) span.textContent = label;
-      }, 2000);
+      if (!span) return;
+      window.clearTimeout(resetTimers.get(copyBtn));
+      copyBtn.toggleAttribute('data-copied', success);
+      span.textContent = success ? successLabel
+        : document.documentElement.lang === 'zh' ? '复制失败' : 'Copy failed';
+      resetTimers.set(copyBtn, window.setTimeout(() => {
+        copyBtn.removeAttribute('data-copied');
+        span.textContent = label;
+      }, 2000));
     };
-    const showSuccess = () => flashLabel('lucide:check', successLabel);
-    const showError = () => flashLabel('lucide:x', 'Copy failed');
-
+    const showSuccess = () => flashLabel(true);
+    const showError = () => flashLabel(false);
     // Legacy / non-secure-context fallback: the async Clipboard API is only
     // available on HTTPS (or localhost). On plain-HTTP previews or older
     // browsers, fall back to the deprecated execCommand path so the button
