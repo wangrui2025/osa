@@ -17,7 +17,7 @@ OSA 论文项目页面，展示论文的标题、作者、摘要、方法图、�
 
 ```bash
 npm run test:standards
-npm run build    # 必须成功；全部18份HTML接入共享排版/日期
+npm run build    # 必须成功；全部21份HTML接入共享排版/日期
 npx playwright test  # 两浏览器全路由、物理画布及现有交互
 ```
 
@@ -38,7 +38,7 @@ npx playwright test  # 两浏览器全路由、物理画布及现有交互
 
 ## 全站设计与日期
 
-`src/styles/tokens.css` 为本站排版、普通间距/宽度及海报/演示角色 owner。`public/404.html` 的生成样式区域和 `src/slides.src` 的构建集成都实际嵌入此 owner；不要编辑生成的 raw slides。日期在显示边界通过 `DateText.astro` 投影，原始文案/数据精度保留。详细角色、18页清单、guard负例及 exact-SHA hosted 浏览器验收见 [docs/site-standards.md](docs/site-standards.md)。
+`src/styles/tokens.css` 为本站排版、普通间距/宽度及海报/演示角色 owner。`public/404.html` 的生成样式区域和 `src/slides.src` 的构建集成都实际嵌入此 owner；不要编辑生成的 raw slides。日期在显示边界通过 `DateText.astro` 投影，原始文案/数据精度保留。详细角色、21页清单、guard负例及 exact-SHA hosted 浏览器验收见 [docs/site-standards.md](docs/site-standards.md)。
 
 ## i18n 架构
 

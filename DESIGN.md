@@ -1,8 +1,14 @@
 # OSA Poster 排版设计规范
 
+## 双语论文页
+
+`PaperPage.astro` 将会议标志和全称放在独立行，长标题自然换行。标题区上限 60rem，正文及图示上限 56rem，普通正文 16px，作者 18px，图注 14px。标题下保留作者顺序、单位编号和通讯作者标记。资源栏以 CVF 论文为首，随后为预印本、代码、项目资源和 BibTeX。悬停和键盘聚焦不移动链接。
+
+架构图保留原图比例和图注，随后是摘要与研究内容。文末提供论文与项目网页两组引用，每组先 OSA 后 GDKVM，复制按钮只复制相应组。海报和幻灯片直接从资源栏进入。实验性演示保留末尾的开发中标记。
+
 ## 站内统一排版与日期入口
 
-所有普通页面、独立404、跳转fallback、海报和原始幻灯片都消费 `src/styles/tokens.css`。语义字体/字号/字重/行距、普通间距与宽度、pt/in海报和px演示变体、年月日规则，以及18份HTML的真实浏览器验收见 [站内标准与验收](docs/site-standards.md)。下文的海报/幻灯片固定几何仍是必须保留的产品约束；任何新文字样式须先引用owner，不再在局部CSS复制数值。
+所有普通页面、独立404、跳转fallback、海报和原始幻灯片都消费 `src/styles/tokens.css`。语义字体/字号/字重/行距、普通间距与宽度、pt/in海报和px演示变体、年月日规则，以及21 份 HTML的真实浏览器验收见 [站内标准与验收](docs/site-standards.md)。下文的海报/幻灯片固定几何仍是必须保留的产品约束；任何新文字样式须先引用owner，不再在局部CSS复制数值。
 
 
 > 本文档描述 OSA 学术海报的排版约束与设计原则。
@@ -254,7 +260,7 @@ diff <(node -e "console.log(Object.keys(require('./src/content/homepage/en.json'
 1. [ ] `npm run build` 通过（0 errors）
 2. [ ] 4 列 `scrollHeight === clientHeight`
 3. [ ] figure img 渲染高度 ≤ 对应 `max-height` 上限（默认 8in / flush 7in / flush img--95 8.5in / table-wrap 6in）
-4. [ ] WebKit 截图无溢出
+4. [ ] 检查桌面截图和打印导出的溢出情况
 
 ---
 
@@ -326,7 +332,7 @@ const scale = Math.min(1, vw / 1920, vh / 1080);
 ```
 
 - 早期用 260px，**远端 Playwright probe 实测** 100% overlap（1920×1080 重叠 39px，1366×700 重叠 25px）。
-- **硬规则**：360px 是经验值，所有 viewport 下（1920×1080 / 1366×700 / 1280×800）probe 验证 overlap=false。
+- **硬规则**：360px 是经验值，按 Dev 的桌面视口验证 overlap=false。
 
 ### 14.5 字号 — h1 统一 54px
 
@@ -433,4 +439,4 @@ Feature-level goals and protected semantics: [Feature Design](docs/design/featur
 
 重大页面、布局或交互变更先定位本地 Design/Wish 和读者任务，参考 [Topinspo Design Vocabulary](https://topinspo.design/vocabulary) 或 [Web Interface Guidelines](https://vercel.com/design/guidelines) 等适用实例，记录具体问题、选用或拒绝的原则及可观察目标；不照搬参考站皮肤或新增重复 token。授权的共享设计标准可用时一并读取，本地设计与内容权威不变。
 
-论文、海报和幻灯片保留各自阅读任务及原定打印/投影比例；检查长标题、公式、双语切换、实际导航和适用的打印结果，不把普通网页布局强加于海报。 按 [现有验收入口](docs/development.md) 对比同条件改造前后，检查桌面 1440×900、Chrome 手机 440×956 CSS px/DPR3/触控以及适用主题、极端内容与状态，实际完成读者操作。PR 或任务记录包含准确候选、参考取舍、真实截图/测试、缺陷和未验证项；重大或审美不确定改造须独立复核，保留已有明确用户签收门禁。缺适用证据或重大缺陷不能标视觉 PASS；自检、独立审阅、真人认可和构建/部署分开。小改轻量验证，不因本规则新建 CI、修改托管配置或强制改版。
+论文、海报和幻灯片保留各自阅读任务及原定打印/投影比例；检查长标题、公式、双语切换、实际导航和适用的打印结果，不把普通网页布局强加于海报。 按 [现有验收入口](docs/development.md) 对比同条件改造前后，按 Dev 的桌面视口检查适用主题、极端内容与状态，实际完成读者操作。PR 或任务记录包含准确候选、参考取舍、真实截图/测试、缺陷和未验证项；重大或审美不确定改造须独立复核，保留已有明确用户签收门禁。缺适用证据或重大缺陷不能标视觉 PASS；自检、独立审阅、真人认可和构建/部署分开。小改轻量验证，不因本规则新建 CI、修改托管配置或强制改版。

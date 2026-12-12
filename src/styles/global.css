@@ -29,6 +29,7 @@
   --font-mono: var(--osa-font-code);
   --spacing: var(--osa-space-unit);
   --container-page: var(--osa-width-page);
+  --container-content: var(--osa-width-content);
   --text-body: var(--osa-text-body);
   --text-body--line-height: var(--osa-leading-body);
   --text-caption: var(--osa-text-caption);
@@ -61,7 +62,7 @@
 /* Base ---------------------------------------------------------------------- */
 @layer base {
 html {
-  font-size: var(--osa-text-root);
+  font-size: var(--osa-text-screen);
   scroll-behavior: smooth;
 }
 
@@ -142,7 +143,7 @@ a:focus-visible,
 .publication-title {
   font-family: var(--font-display);
   font-size: var(--osa-text-publication) !important;
-  line-height: var(--osa-leading-compact);
+  line-height: var(--osa-leading-heading);
   font-weight: var(--osa-weight-bold);
 }
 
@@ -164,35 +165,6 @@ a:focus-visible,
 .dark .abstract-box {
   background-color: oklch(22% 0.02 260);
   box-shadow: 0 4px 20px oklch(0% 0 0 / 0.3);
-}
-
-/* Action button (GDKVM pill style) ------------------------------------------ */
-.action-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--osa-space-unit) * 2);
-  padding: calc(var(--osa-space-unit) * 2.5) calc(var(--osa-space-unit) * 5);
-  border-radius: 9999px;
-  font-weight: var(--osa-weight-medium);
-  font-size: var(--osa-text-action);
-  transition: all 0.2s ease;
-  background-color: oklch(30% 0 0);
-  color: white;
-  border: none;
-}
-
-.dark .action-btn {
-  background-color: oklch(90% 0 0);
-  color: oklch(20% 0 0);
-}
-
-.action-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px oklch(0% 0 0 / 0.15);
-}
-
-.dark .action-btn:hover {
-  box-shadow: 0 4px 12px oklch(0% 0 0 / 0.3);
 }
 
 /* Figure card --------------------------------------------------------------- */
@@ -289,6 +261,7 @@ pre {
 
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *,
   *::before,
   *::after {

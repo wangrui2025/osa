@@ -7,7 +7,7 @@ test('paper action links and BibTeX remain readable and keyboard accessible', as
   await expect(pre).toHaveAttribute('tabindex', '0');
   await pre.focus();
   await expect(pre).toBeFocused();
-  const controls = page.locator('a.bg-gray-800, .copy-btn, [data-ab-development-footer]');
+  const controls = page.locator('[data-paper-action], .copy-btn, [data-ab-development-footer]');
 
   for (const dark of [false, true, false]) {
     const readings = await controls.evaluateAll(async (nodes, dark) => {
