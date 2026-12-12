@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-paper-template.mjs && astro check && astro build && node scripts/check-site-standards.mjs && node scripts/check-agent-reader.mjs",
+    "build": "node scripts/check-paper-template.mjs && astro check && astro build && node scripts/check-site-standards.mjs && node scripts/check-agent-reader.mjs && node scripts/check-built-site.mjs",
     "preview": "astro preview",
     "test:agent-reader": "node scripts/test-agent-reader-browser.mjs",
     "check": "astro check",
@@ -22,6 +22,7 @@
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
+    "parse5": "8.1.1",
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3.7.8",
     "@iconify-json/lucide": "^1.2.165",

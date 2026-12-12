@@ -84,6 +84,32 @@ test.describe('OSA A/B explorable paper prototypes', () => {
     await expect(page.getByText(/This static site does not send or save your response/)).toBeVisible();
   });
 
+  for (const theme of ['light', 'dark'] as const) {
+    test(`embedded explainer remains legible in ${theme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.goto('zh/explore/network-first/');
+      expect(await page.locator('html').evaluate(el => el.classList.contains('dark'))).toBe(theme === 'dark');
+      const ratios = await page.locator('.osa-explainer').evaluate(panel => {
+        function luminance(rgb: string) {
+          const [r, g, b] = rgb.match(/[\d.]+/g)!.map(Number).map(n => n / 255)
+            .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+          return .2126 * r + .7152 * g + .0722 * b;
+        }
+        return ['.osa-eyebrow', '.osa-intro', '.osa-index-plus', '.osa-index-minus'].map(selector => {
+          const label = panel.querySelector(selector)!;
+          const ink = luminance(getComputedStyle(label).color);
+          const bg = getComputedStyle(label.closest('figure') || panel);
+          const stops = bg.backgroundImage.match(/rgb\([^)]+\)/g) || [bg.backgroundColor];
+          return Math.min(...stops.map(stop => {
+            const paper = luminance(stop);
+            return (Math.max(ink, paper) + .05) / (Math.min(ink, paper) + .05);
+          }));
+        });
+      });
+      for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+
   test('reduced-motion mode does not auto-run the synthetic video', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('en/explore/video-first/');
