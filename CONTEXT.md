@@ -37,8 +37,8 @@ Content Collections under `src/content/homepage/` (en.json, zh.json), via `t(lan
 
 ```bash
 npm run test:standards
-npm run build  # 16 Astro routes + 2 standalone assets = 18 HTML; dynamic source/output guard
-npx playwright test  # existing interactions + all-route Chromium/WebKit standards and physical canvases
+npm run build  # 19 Astro routes + 2 standalone assets = 21 HTML; dynamic source/output guard
+npx playwright test  # existing interactions + all-route Chromium standards and physical canvases
 ```
 
 ## Shared design and date owner

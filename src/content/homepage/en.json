@@ -2,6 +2,11 @@
   "title": "OSA: Echocardiography Video Segmentation via Orthogonalized State Update and Anatomical Prior-aware Feature Enhancement — CVPR 2026",
   "description": "OSA: Echocardiography Video Segmentation via Orthogonalized State Update and Anatomical Prior-aware Feature Enhancement",
   "publicationTitle": "OSA: Echocardiography Video Segmentation via Orthogonalized State Update and Anatomical Prior-aware Feature Enhancement",
+  "authors": [
+    { "name": "Rui Wang", "sup": "1" },
+    { "name": "Huisi Wu", "sup": "1,*" },
+    { "name": "Jing Qin", "sup": "2" }
+  ],
   "venueFull": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026",
   "affiliation1": "Shenzhen University",
   "affiliation2": "The Hong Kong Polytechnic University",

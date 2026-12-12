@@ -20,15 +20,16 @@
   --osa-font-editorial: Georgia, 'Times New Roman', 'Noto Serif SC', serif;
   --osa-font-ui: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
   --osa-font-code: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-  --osa-text-root: 14px;
+  --osa-text-root: 14px; /* Fixed slide canvas */
+  --osa-text-screen: 16px;
   --osa-text-body: 1rem;
   --osa-text-caption: .875rem;
-  --osa-text-meta: .75rem;
+  --osa-text-meta: .8125rem;
   --osa-text-lead: 1.125rem;
-  --osa-text-section: 1.875rem;
+  --osa-text-section: 1.75rem;
   --osa-text-subsection: 1.25rem;
   --osa-text-error: 3.75rem;
-  --osa-text-publication: 2.2rem;
+  --osa-text-publication: clamp(1.75rem, 3.5vw, 2.25rem);
   --osa-text-publication-mobile: 1.6rem;
   --osa-text-action: .9375rem;
   --osa-text-code-inline: .9em;
@@ -53,7 +54,8 @@
   --osa-space-gutter: clamp(1.5rem, 4vw, 3.25rem);
   --osa-space-panel: clamp(1rem, 3vw, 1.75rem);
   --osa-space-explainer: clamp(1.25rem, 4vw, 2.75rem);
-  --osa-width-page: 64rem;
+  --osa-width-page: 60rem;
+  --osa-width-content: 56rem;
   --osa-width-study: 90rem;
   --osa-width-comparison: 84rem;
   --osa-width-prose: 48rem;
@@ -168,7 +170,7 @@
     <style>
       :root { color-scheme: light dark; }
       * { box-sizing: border-box; }
-      html { font-size: var(--osa-text-root); }
+      html { font-size: var(--osa-text-screen); }
       html, body { margin: 0; padding: 0; }
       body {
         font-size: var(--osa-text-body);

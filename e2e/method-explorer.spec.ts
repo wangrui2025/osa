@@ -73,7 +73,6 @@ test.describe('OSA interactive method walkthrough', () => {
   });
 
   test('Chinese copy and responsive panels survive language navigation', async ({ page }) => {
-    test.skip(page.viewportSize()?.width !== 440, 'portrait phone layout assertion');
     await page.goto('zh/explore/video-first/');
     const demo = page.locator('[data-osa-explainer]');
     await expect(demo.getByRole('heading', { name: '亲手操作，理解 OSA 的核心机制' })).toBeVisible();

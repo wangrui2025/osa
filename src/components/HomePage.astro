@@ -1,10 +1,10 @@
 ---
+import enHome from '../content/homepage/en.json';
+import zhHome from '../content/homepage/zh.json';
 import { publicationLinks } from '../config/publication-links';
 import Layout from '../layouts/Layout.astro';
 import Section from './Section.astro';
-import ActionButton from './ActionButton.astro';
-import { citations } from '../content/homepage/citations';
-import CopyButton from './CopyButton.astro';
+import PaperPage from './PaperPage.astro';
 import { getScholarlyArticleSchema } from '../utils/structuredData';
 import { t } from '../i18n';
 import { getRelativeLocaleUrl } from 'astro:i18n';
@@ -24,16 +24,18 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const homeContent = lang === 'zh' ? zhHome : enHome;
+const codeUrl = 'https://github.com/wangrui2025/OSA';
 
 const schema = getScholarlyArticleSchema({
   title: t(lang, 'publicationTitle'),
-  authors: ['Rui Wang', 'Huisi Wu', 'Jing Qin'],
+  authors: enHome.authors.map(author => author.name),
   description: t(lang, 'description'),
   url: new URL(Astro.url.pathname, Astro.site).href,
   image: new URL(figOverview, Astro.site).href,
   venue: 'CVPR 2026',
   pdfUrl: publicationLinks.arxiv,
-  codeUrl: 'https://github.com/wangrui2025/OSA',
+  codeUrl,
   // Required by Google Rich Results test for ScholarlyArticle.
   // Source of truth: ASTRO_PUBLICATION_DATE env var (defaults to TBD placeholder
   // for unconfirmed acceptance date). Set in CI before build.
@@ -43,247 +45,136 @@ const schema = getScholarlyArticleSchema({
 ---
 
 <Layout title={t(lang, 'title')} description={t(lang, 'description')} structuredData={schema}>
-  <!-- Hero -->
-  <section class="relative bg-gray-50 dark:bg-gray-800 pb-12 pt-8">
-    <div class="max-w-page mx-auto px-4">
-      <div class="text-center">
-        <!-- CVPR Logo -->
-        <div class="mb-6">
+  <PaperPage
+    lang={lang}
+    paper={homeContent}
+    logo={{ src: cvprLogo, alt: 'CVPR 2026', width: 1404, height: 398 }}
+    overview={{
+      src: figOverview,
+      alt: lang === 'zh' ? 'OSA 架构概览' : 'OSA Architecture Overview',
+      width: 2510, height: 652,
+    }}
+    resources={[
+      { label: homeContent.pdfLabel, icon: 'lucide:file-text', href: publicationLinks.cvf },
+      { label: homeContent.arxivLabel, icon: 'lucide:book-open', href: publicationLinks.arxiv },
+      { label: homeContent.codeLabel, icon: 'lucide:github', href: codeUrl },
+      { label: homeContent.posterLabel, icon: 'lucide:presentation', href: getRelativeLocaleUrl(lang, 'poster') },
+      { label: homeContent.slidesLabel, icon: 'lucide:monitor', href: getRelativeLocaleUrl(lang, 'slides') },
+    ]}
+    citationId="bibtex"
+    copy={homeContent.copyLabel}
+    copied={homeContent.copiedLabel}
+  >
+    <!-- Motivation / Challenges -->
+    <Section>
+      <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'motivationTitle')}</h2>
+      <p class="text-gray-500 dark:text-gray-400 mb-8">{t(lang, 'motivationDesc')}</p>
+
+      <div class="figure-card">
+        <img
+          src={figChallenge}
+          alt="Challenges in echocardiography segmentation"
+          width="1200"
+          height="400"
+          loading="lazy"
+        />
+      </div>
+      <p class="text-caption text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
+        <strong>Figure 2.</strong> {t(lang, 'fig2Caption')}
+      </p>
+    </Section>
+
+    <!-- Method -->
+    <Section>
+      <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'methodTitle')}</h2>
+
+      <!-- OSU -->
+      <div class="mb-12">
+        <h3 class="text-subsection font-semibold mb-4 text-gray-900 dark:text-gray-100">{t(lang, 'methodOsuTitle')}</h3>
+        <p class="text-gray-500 dark:text-gray-400 mb-6">{t(lang, 'methodOsuDesc')}</p>
+        <div class="figure-card">
           <img
-            src={cvprLogo}
-            alt="CVPR 2026"
-            width="200"
-            height="56"
-            class="h-14 w-auto mx-auto lg:absolute lg:top-8 lg:left-8 lg:mx-0"
-            loading="eager"
+            src={figOsu}
+            alt="Orthogonalized State Update mechanism"
+            width="1200"
+            height="500"
+            loading="lazy"
           />
         </div>
-
-        <h1 class="publication-title mt-4">
-          {t(lang, 'publicationTitle')}
-        </h1>
-
-        <p class="text-lead mt-4 text-gray-500 dark:text-gray-400">
-          {t(lang, 'venueFull')}
+        <p class="text-caption text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
+          <strong>Figure 3.</strong> {t(lang, 'fig3Caption')}
         </p>
+      </div>
 
-        <div class="text-lead mt-6 font-medium">
-          {
-            (lang === 'zh'
-              ? [
-                  { name: '王锐', sup: '1' },
-                  { name: '吴惠思', sup: '1,*' },
-                  { name: '秦璟', sup: '2' },
-                ]
-              : [
-                  { name: 'Rui Wang', sup: '1' },
-                  { name: 'Huisi Wu', sup: '1,*' },
-                  { name: 'Jing Qin', sup: '2' },
-                ]
-            ).map((a, i, arr) => (
-              <span class="mx-1">{a.name}<sup>{a.sup}</sup>{i < arr.length - 1 ? ',' : ''}</span>
-            ))
-          }
+      <!-- APFE -->
+      <div class="mb-8">
+        <h3 class="text-subsection font-semibold mb-4 text-gray-900 dark:text-gray-100">{t(lang, 'methodApfeTitle')}</h3>
+        <p class="text-gray-500 dark:text-gray-400 mb-6">{t(lang, 'methodApfeDesc')}</p>
+        <div class="figure-card">
+          <img
+            src={figApfe}
+            alt="Anatomical Prior-aware Feature Enhancement module"
+            width="1200"
+            height="500"
+            loading="lazy"
+          />
+        </div>
+        <p class="text-caption text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
+          <strong>Figure 4.</strong> {t(lang, 'apfeCaption')}
+        </p>
+      </div>
+    </Section>
+
+    <!-- Results -->
+    <Section>
+      <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'resultsTitle')}</h2>
+      <p class="text-gray-500 dark:text-gray-400 mb-8">{t(lang, 'resultsDesc')}</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <!-- Quantitative Results Table -->
+        <div class="figure-card">
+          <img
+            src={tabCap}
+            alt="Comparison with state-of-the-art methods"
+            width="600"
+            height="400"
+            loading="lazy"
+          />
+          <p class="figure-caption">
+            <strong>Table 1.</strong> {t(lang, 'table1Caption')}
+          </p>
         </div>
 
-        <div class="text-caption mt-3 text-gray-500 dark:text-gray-400">
-          <div><sup>1</sup>{t(lang, 'affiliation1')}</div>
-          <div><sup>2</sup>{t(lang, 'affiliation2')}</div>
-        </div>
-
-        <div class="flex flex-wrap justify-center gap-3 mt-8">
-          <ActionButton href={publicationLinks.arxiv} icon="lucide:file-text" target="_blank">
-            {t(lang, 'arxivLabel')}
-          </ActionButton>
-          <ActionButton href="https://github.com/wangrui2025/OSA" icon="lucide:github" target="_blank">
-            {t(lang, 'codeLabel')}
-          </ActionButton>
+        <!-- Ablation Study -->
+        <div class="figure-card">
+          <img
+            src={tabAbl}
+            alt="Ablation study results"
+            width="600"
+            height="400"
+            loading="lazy"
+          />
+          <p class="figure-caption">
+            <strong>Table 2.</strong> {t(lang, 'table2Caption')}
+          </p>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- Architecture Overview -->
-  <Section>
-    <div class="figure-card">
-      <img
-        src={figOverview}
-        alt="OSA Architecture Overview"
-        width="1200"
-        height="600"
-        loading="eager"
-      />
-    </div>
-    <p class="text-caption text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
-      <strong>Figure 1.</strong> {t(lang, 'fig1Caption')}
-    </p>
-  </Section>
-
-  <!-- Abstract -->
-  <Section>
-    <div class="abstract-box">
-      <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'abstractTitle')}</h2>
-      <div class="text-justify fade-in space-y-4">
-        <p>{t(lang, 'abstractP1')}</p>
-        <p>{t(lang, 'abstractP2')}</p>
-        {t(lang, 'abstractP3') && <p>{t(lang, 'abstractP3')}</p>}
-        {t(lang, 'abstractP4') && <p>{t(lang, 'abstractP4')}</p>}
-      </div>
-    </div>
-  </Section>
-
-  <!-- Motivation / Challenges -->
-  <Section>
-    <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'motivationTitle')}</h2>
-    <p class="text-gray-500 dark:text-gray-400 mb-8">{t(lang, 'motivationDesc')}</p>
-
-    <div class="figure-card">
-      <img
-        src={figChallenge}
-        alt="Challenges in echocardiography segmentation"
-        width="1200"
-        height="400"
-        loading="lazy"
-      />
-    </div>
-    <p class="text-caption text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
-      <strong>Figure 2.</strong> {t(lang, 'fig2Caption')}
-    </p>
-  </Section>
-
-  <!-- Method -->
-  <Section>
-    <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'methodTitle')}</h2>
-
-    <!-- OSU -->
-    <div class="mb-12">
-      <h3 class="text-subsection font-semibold mb-4 text-gray-900 dark:text-gray-100">{t(lang, 'methodOsuTitle')}</h3>
-      <p class="text-gray-500 dark:text-gray-400 mb-6">{t(lang, 'methodOsuDesc')}</p>
+      <!-- Qualitative Results -->
       <div class="figure-card">
         <img
-          src={figOsu}
-          alt="Orthogonalized State Update mechanism"
+          src={figExp}
+          alt="Qualitative segmentation results"
           width="1200"
           height="500"
           loading="lazy"
         />
-      </div>
-      <p class="text-caption text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
-        <strong>Figure 3.</strong> {t(lang, 'fig3Caption')}
-      </p>
-    </div>
-
-    <!-- APFE -->
-    <div class="mb-8">
-      <h3 class="text-subsection font-semibold mb-4 text-gray-900 dark:text-gray-100">{t(lang, 'methodApfeTitle')}</h3>
-      <p class="text-gray-500 dark:text-gray-400 mb-6">{t(lang, 'methodApfeDesc')}</p>
-      <div class="figure-card">
-        <img
-          src={figApfe}
-          alt="Anatomical Prior-aware Feature Enhancement module"
-          width="1200"
-          height="500"
-          loading="lazy"
-        />
-      </div>
-      <p class="text-caption text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
-        <strong>Figure 4.</strong> {t(lang, 'apfeCaption')}
-      </p>
-    </div>
-  </Section>
-
-  <!-- Results -->
-  <Section>
-    <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'resultsTitle')}</h2>
-    <p class="text-gray-500 dark:text-gray-400 mb-8">{t(lang, 'resultsDesc')}</p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-      <!-- Quantitative Results Table -->
-      <div class="figure-card">
-        <img
-          src={tabCap}
-          alt="Comparison with state-of-the-art methods"
-          width="600"
-          height="400"
-          loading="lazy"
-        />
-        <p class="figure-caption">
-          <strong>Table 1.</strong> {t(lang, 'table1Caption')}
+        <p class="text-caption text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
+          <strong>Figure 5.</strong> {t(lang, 'fig4Caption')}
         </p>
       </div>
-
-      <!-- Ablation Study -->
-      <div class="figure-card">
-        <img
-          src={tabAbl}
-          alt="Ablation study results"
-          width="600"
-          height="400"
-          loading="lazy"
-        />
-        <p class="figure-caption">
-          <strong>Table 2.</strong> {t(lang, 'table2Caption')}
-        </p>
-      </div>
-    </div>
-
-    <!-- Qualitative Results -->
-    <div class="figure-card">
-      <img
-        src={figExp}
-        alt="Qualitative segmentation results"
-        width="1200"
-        height="500"
-        loading="lazy"
-      />
-      <p class="text-caption text-gray-600 dark:text-gray-400 text-justify mt-4 leading-relaxed">
-        <strong>Figure 5.</strong> {t(lang, 'fig4Caption')}
-      </p>
-    </div>
-  </Section>
-
-  <!-- BibTeX -->
-  <Section id="bibtex">
-    <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'bibtexTitle')}</h2>
-    <div class="space-y-6">
-      {citations(lang).map(({ id, title, bibtex }) => (
-        <article>
-          <div class="flex items-center justify-between gap-3 mb-2">
-            <h3 class="font-semibold">{title}</h3>
-            <CopyButton
-              targetId={id}
-              subject={title}
-              label={t(lang, 'copyLabel')}
-              successLabel={t(lang, 'copiedLabel')}
-            />
-          </div>
-          <pre tabindex="0" aria-label={`${title} BibTeX`} class="whitespace-pre-wrap wrap-anywhere text-caption"><code id={id}>{bibtex}</code></pre>
-        </article>
-      ))}
-    </div>
-  </Section>
-
-  <!-- Resources -->
-  <Section class="pb-8">
-    <div class="text-center">
-      <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'resourcesTitle')}</h2>
-      <div class="flex flex-wrap justify-center gap-3 mt-6">
-        <ActionButton
-          href={publicationLinks.cvf}
-          icon="lucide:file-text"
-          target="_blank"
-        >
-          {t(lang, 'pdfLabel')}
-        </ActionButton>
-        <ActionButton href={getRelativeLocaleUrl(lang, 'poster')} icon="lucide:presentation">
-          {t(lang, 'posterLabel')}
-        </ActionButton>
-        <ActionButton href={getRelativeLocaleUrl(lang, 'slides')} icon="lucide:monitor">
-          {t(lang, 'slidesLabel')}
-        </ActionButton>
-      </div>
-    </div>
-  </Section>
+    </Section>
+  </PaperPage>
 
   <!-- Experimental A/B previews are not publication-ready. Do not promote them above
        the real paper or present them as accepted scientific/visual explanations. -->

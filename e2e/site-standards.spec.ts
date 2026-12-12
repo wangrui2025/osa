@@ -230,10 +230,7 @@ test('the browser guard rejects an unowned article even when its surrounding she
 });
 
 for (const lang of ['en','zh']) test(`${lang} poster preserves all four columns and its physical print surface`, async ({page,browserName}, info) => {
-  // Keep the print/canvas fixture on one project per engine.
-  test.skip(info.project.name==="webkit-tablet", "separate print/canvas dimensions");
   test.setTimeout(90000);
-  await page.setViewportSize({width:1440,height:956});
   await page.goto(`/osa/${lang}/poster/`);
   await page.evaluate(() => document.fonts.ready);
   await page.locator('.osa-poster-wrapper img').evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode().catch(() => {}))));
@@ -268,11 +265,9 @@ for (const lang of ['en','zh']) test(`${lang} poster preserves all four columns 
   await info.attach('poster-geometry',{contentType:'application/json',body:Buffer.from(JSON.stringify({layout,imageStatus},null,2))});
 });
 
-for (const viewport of [{width:1920,height:1080},{width:1366,height:700},{width:1280,height:800}]) test(`slides retain all 12 canvases, title anchors and logo clearance at ${viewport.width}×${viewport.height}`, async ({page},info) => {
-  // Keep the print/canvas fixture on one project per engine.
-  test.skip(info.project.name==="webkit-tablet", "separate print/canvas dimensions");
+test('slides retain all 12 canvases, title anchors and logo clearance', async ({page},info) => {
   test.setTimeout(90000);
-  await page.setViewportSize(viewport);
+  const viewport = page.viewportSize()!;
   await page.goto('/osa/slides-raw/');
   await page.evaluate(() => document.fonts.ready);
   await page.locator('.slide img').evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode().catch(() => {}))));

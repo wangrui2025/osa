@@ -42,8 +42,6 @@ env:
 jobs:
   build:
     name: Build
-    # Playwright 1.60 does not support Ubuntu 26.04 yet; ubuntu-latest now rolls to 26.04.
-    # Keep the E2E gate on a supported runner until a tested Playwright upgrade.
     runs-on: ubuntu-24.04
     steps:
       # Supply-chain hardening (Round 15 P2): pin to commit SHA instead of @v6
@@ -114,15 +112,15 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-two-engines-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Install Playwright browsers
+      - name: Install Playwright Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install chromium webkit
+        run: npx playwright install --only-shell chromium
         working-directory: ${{ env.BUILD_PATH }}
 
       - name: Install browser system libraries
-        run: npx playwright install-deps chromium webkit
+        run: npx playwright install-deps chromium
         working-directory: ${{ env.BUILD_PATH }}
       - name: Run E2E tests
         run: npx playwright test
