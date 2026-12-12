@@ -217,8 +217,10 @@ const copy = (key: string) => t(lang, 'interactive.' + key);
   .osa-apfe-panels strong { font-size: var(--osa-explainer-text-caption); line-height: var(--osa-leading-compact); }
   .osa-apfe-panels small { font-size: var(--osa-explainer-text-meta); color: var(--osa-muted); line-height: var(--osa-leading-caption); }
   .osa-index { font-weight:var(--osa-weight-bold);font-size:var(--osa-explainer-text-label);line-height:var(--osa-leading-body);font-family:var(--osa-font-ui); color: var(--osa-muted); }
-  .osa-index-plus { color: #3a978a; }
-  .osa-index-minus { color: #c57e49; }
+  .osa-index-plus { color: #246f64; }
+  .osa-index-minus { color: #974f20; }
+  :global(html.dark) .osa-index-plus { color: #78cebd; }
+  :global(html.dark) .osa-index-minus { color: var(--osa-b); }
   .osa-controls { border: 1px solid var(--osa-line); border-radius: .85rem; padding: calc(var(--osa-space-unit) * 3.5) calc(var(--osa-space-unit) * 4); background: var(--osa-wash); margin-top: calc(var(--osa-space-unit) * 4.5); display: flex; align-items: center; gap: calc(var(--osa-space-unit) * 5); }
   .osa-apfe-controls .osa-slider-field { flex: 1 1 0; }
   .osa-slider-field { min-width: 0; flex: 1; display: grid; gap: calc(var(--osa-space-unit) * 2); }
