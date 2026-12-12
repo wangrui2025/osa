@@ -3,6 +3,7 @@ import { publicationLinks } from '../config/publication-links';
 import Layout from '../layouts/Layout.astro';
 import Section from './Section.astro';
 import ActionButton from './ActionButton.astro';
+import { citations } from '../content/homepage/citations';
 import CopyButton from './CopyButton.astro';
 import { getScholarlyArticleSchema } from '../utils/structuredData';
 import { t } from '../i18n';
@@ -244,9 +245,21 @@ const schema = getScholarlyArticleSchema({
   <!-- BibTeX -->
   <Section id="bibtex">
     <h2 class="text-section font-semibold text-center mb-6 font-display">{t(lang, 'bibtexTitle')}</h2>
-    <div class="relative">
-      <CopyButton targetId="bibtex-content" label={t(lang, 'copyLabel')} successLabel={t(lang, 'copiedLabel')} />
-      <pre tabindex="0" aria-label={t(lang, 'bibtexTitle')}><code id="bibtex-content">{t(lang, 'bibtexEntry')}</code></pre>
+    <div class="space-y-6">
+      {citations(lang).map(({ id, title, bibtex }) => (
+        <article>
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <h3 class="font-semibold">{title}</h3>
+            <CopyButton
+              targetId={id}
+              subject={title}
+              label={t(lang, 'copyLabel')}
+              successLabel={t(lang, 'copiedLabel')}
+            />
+          </div>
+          <pre tabindex="0" aria-label={`${title} BibTeX`} class="whitespace-pre-wrap wrap-anywhere text-caption"><code id={id}>{bibtex}</code></pre>
+        </article>
+      ))}
     </div>
   </Section>
 
