@@ -101,7 +101,7 @@ test('the BibTeX block copies both paper citations in order, with OSA first', as
     });
   });
   const groups = [
-    { id: 'bibtex-content', headers: ['@InProceedings{Wang_2026_CVPR,', '@InProceedings{Wang_ICCV25_GDKVM,'] },
+    { id: 'bibtex-content', headers: ['@InProceedings{Wang_CVPR26_OSA,', '@InProceedings{Wang_ICCV25_GDKVM,'] },
   ];
   for (const lang of ['en', 'zh']) {
     await page.goto(`${lang}/`);
