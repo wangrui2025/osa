@@ -94,7 +94,7 @@ test('paper action links and BibTeX remain readable and keyboard accessible', as
   }
 });
 
-test('each BibTeX block copies both citations in order, with OSA first', async ({ page }) => {
+test('the BibTeX block copies both paper citations in order, with OSA first', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: async (value: string) => { document.body.dataset.copiedText = value; } },
@@ -102,13 +102,14 @@ test('each BibTeX block copies both citations in order, with OSA first', async (
   });
   const groups = [
     { id: 'bibtex-content', headers: ['@InProceedings{Wang_2026_CVPR,', '@InProceedings{Wang_ICCV25_GDKVM,'] },
-    { id: 'bibtex-websites', headers: ['@misc{OSA_website,', '@misc{GDKVM_website,'] },
   ];
   for (const lang of ['en', 'zh']) {
     await page.goto(`${lang}/`);
     const entries = page.locator('#bibtex article');
-    await expect(entries).toHaveCount(2);
-    await expect(page.locator('#bibtex pre')).toHaveCount(2);
+    await expect(entries).toHaveCount(1);
+    await expect(page.locator('#bibtex pre')).toHaveCount(1);
+    await expect(page.locator('#bibtex-websites')).toHaveCount(0);
+    await expect(page.locator('#bibtex')).not.toContainText('@misc');
     for (const [i, { id, headers }] of groups.entries()) {
       const entry = entries.nth(i);
       const value = await entry.locator(`pre code#${id}`).innerText();
