@@ -74,6 +74,14 @@ function init(): void {
   root.dataset.mounted = 'true';
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timer: number | null = null;
+  const idleLabel = reduceMotion ? root.dataset.nextText || 'Next' : root.dataset.playText || 'Play';
+  const label = play.querySelector<HTMLElement>('[data-play-label]');
+  const icon = play.querySelector<HTMLElement>('[data-play-icon]');
+  const setPlaying = (playing: boolean) => {
+    play.toggleAttribute('data-playing', playing);
+    if (label) label.textContent = playing ? root.dataset.pauseText || 'Pause' : idleLabel;
+    if (icon) icon.textContent = reduceMotion ? '⇥' : playing ? 'Ⅱ' : '▶';
+  };
   const drawFrame = () => {
     const f = Number(slider.value);
     drawSyntheticScene(canvas, f);
@@ -82,11 +90,7 @@ function init(): void {
   const stop = () => {
     if (timer !== null) clearInterval(timer);
     timer = null;
-    play.setAttribute('aria-pressed', 'false');
-    const label = play.querySelector<HTMLElement>('[data-play-label]');
-    const icon = play.querySelector<HTMLElement>('[data-play-icon]');
-    if (label) label.textContent = root.dataset.playText || 'Play';
-    if (icon) icon.textContent = '▶';
+    setPlaying(false);
   };
   const resume = () => {
     if (reduceMotion) {
@@ -96,11 +100,7 @@ function init(): void {
     }
     if (timer !== null) { stop(); return; }
     if (Number(slider.value) >= 30) slider.value = '0';
-    play.setAttribute('aria-pressed','true');
-    const label = play.querySelector<HTMLElement>('[data-play-label]');
-    const icon = play.querySelector<HTMLElement>('[data-play-icon]');
-    if (label) label.textContent = root.dataset.pauseText || 'Pause';
-    if (icon) icon.textContent = 'Ⅱ';
+    setPlaying(true);
     timer = window.setInterval(() => {
       slider.value = String((Number(slider.value) + 1) % 31);
       drawFrame();
@@ -134,8 +134,12 @@ function init(): void {
   const anglePath = root.querySelector<SVGPathElement>('[data-geometry-vector]');
   const angleLabel = root.querySelector<SVGTextElement>('[data-geometry-label]');
   const angleOutcome = root.querySelector<HTMLElement>('[data-geometry-outcome]');
+  const presets = root.querySelectorAll<HTMLButtonElement>('[data-study-preset]');
   const updateAngle = () => {
     const deg = Number(angleSlider.value);
+    for (const preset of presets) {
+      preset.setAttribute('aria-pressed', String(preset.dataset.studyPreset === angleSlider.value));
+    }
     const radians = deg * Math.PI / 180;
     const cosine = Math.cos(radians);
     const sigmaMin = Math.sqrt(Math.max(0, 1 - Math.abs(cosine)));
@@ -157,14 +161,10 @@ function init(): void {
     }
   };
   angleSlider.addEventListener('input', updateAngle);
-  root.querySelectorAll<HTMLButtonElement>('[data-study-preset]').forEach(button => {
+  presets.forEach(button => {
     button.addEventListener('click', () => { angleSlider.value = button.dataset.studyPreset || '90'; updateAngle(); });
   });
-  if (reduceMotion) {
-    const label = play.querySelector<HTMLElement>('[data-play-label]');
-    if (label) label.textContent = root.dataset.nextText || 'Next';
-    play.setAttribute('aria-label', root.dataset.nextText || 'Next');
-  }
+  setPlaying(false);
   drawFrame();
   updateAngle();
   activeCleanup = stop;

@@ -21,9 +21,9 @@ const copy = (key: string) => t(lang, 'interactive.' + key);
     <nav class="osa-flow" aria-label={copy('flowLabel')}>
       <span>{copy('flowInput')}</span>
       <b aria-hidden="true">→</b>
-      <a href="#osa-apfe-demo">{copy('flowApfe')}</a>
+      <a class="osa-control" href="#osa-apfe-demo">{copy('flowApfe')}</a>
       <b aria-hidden="true">→</b>
-      <a href="#osa-osu-demo">{copy('flowOsu')}</a>
+      <a class="osa-control" href="#osa-osu-demo">{copy('flowOsu')}</a>
       <b aria-hidden="true">→</b>
       <span>{copy('flowOutput')}</span>
     </nav>
@@ -143,8 +143,8 @@ const copy = (key: string) => t(lang, 'interactive.' + key);
           <input id="osa-step" type="range" min="0" max="30" value="0" step="1" data-osu-step />
         </div>
         <div class="osa-control-buttons">
-          <button class="osa-control-btn osa-control-primary" type="button" data-osu-play data-label-play={copy('play')} data-label-pause={copy('pause')} data-label-next={copy('next')}>{copy('play')}</button>
-          <button class="osa-control-btn" type="button" data-osu-reset>{copy('reset')}</button>
+          <button class="osa-control osa-control-btn osa-control-primary" type="button" data-osu-play data-label-play={copy('play')} data-label-pause={copy('pause')} data-label-next={copy('next')}>{copy('play')}</button>
+          <button class="osa-control osa-control-btn" type="button" data-osu-reset>{copy('reset')}</button>
         </div>
       </div>
       <div class="osa-teaching-note">
@@ -198,9 +198,8 @@ const copy = (key: string) => t(lang, 'interactive.' + key);
   .osa-explainer h2 { font-family: var(--font-display); font-size: var(--osa-explainer-text-section); line-height: var(--osa-leading-heading); font-weight: var(--osa-weight-bold); margin: calc(var(--osa-space-unit) * 2.5) 0 calc(var(--osa-space-unit) * 4); }
   .osa-intro { color: var(--osa-muted); font-size: var(--osa-explainer-text-lead); line-height: var(--osa-leading-relaxed); }
   .osa-flow { display: flex; justify-content: center; flex-wrap: wrap; align-items: center; gap: calc(var(--osa-space-unit) * 2.5); margin: calc(var(--osa-space-unit) * 8) auto calc(var(--osa-space-unit) * 9.5); }
-  .osa-flow a, .osa-flow span { display: inline-flex; padding: calc(var(--osa-space-unit) * 2) calc(var(--osa-space-unit) * 3.5); border-radius: 99px; background: var(--osa-surface); border: 1px solid var(--osa-line); color: var(--osa-ink); font-size: var(--osa-explainer-text-caption); font-weight: var(--osa-weight-semibold); text-decoration: none; }
-  .osa-flow a { color: var(--osa-accent); border-color: var(--osa-accent); }
-  .osa-flow a:hover { background: var(--osa-wash); text-decoration: underline; }
+  .osa-flow span { display: inline-flex; padding: calc(var(--osa-space-unit) * 2) calc(var(--osa-space-unit) * 3.5); border-radius: 99px; background: var(--osa-surface); border: 1px solid var(--osa-line); color: var(--osa-ink); font-size: var(--osa-explainer-text-caption); font-weight: var(--osa-weight-semibold); }
+  .osa-flow a { --control-radius: 99px; --control-surface: var(--osa-surface); --control-ink: var(--osa-accent); --control-border: var(--osa-accent); --control-focus: var(--osa-accent); font-size: var(--osa-explainer-text-caption); font-weight: var(--osa-weight-semibold); }
   .osa-flow b { font-family: var(--osa-font-ui); color: var(--osa-muted); }
   .osa-lab { background: var(--osa-surface); border: 1px solid var(--osa-line); border-radius: 1.15rem; padding: var(--osa-space-panel); margin-top: calc(var(--osa-space-unit) * 5.5); scroll-margin-top: calc(var(--osa-space-unit) * 8); box-shadow: 0 9px 28px #1828460a; }
   .osa-lab-topline, .osa-lab-head { display: flex; justify-content: space-between; gap: calc(var(--osa-space-unit) * 4); align-items: flex-start; }
@@ -224,7 +223,8 @@ const copy = (key: string) => t(lang, 'interactive.' + key);
   .osa-slider-field { min-width: 0; flex: 1; display: grid; gap: calc(var(--osa-space-unit) * 2); }
   .osa-slider-field label { display: flex; justify-content: space-between; gap: calc(var(--osa-space-unit) * 4); align-items: baseline; font-weight: var(--osa-weight-semibold); color: var(--osa-ink); }
   .osa-slider-field output { color: var(--osa-accent); font-weight:var(--osa-weight-semibold);font-size:var(--osa-explainer-text-caption);line-height:var(--osa-leading-body);font-family:var(--osa-font-ui); font-variant-numeric: tabular-nums; }
-  .osa-slider-field input { width: 100%; accent-color: var(--osa-range); cursor: pointer; height: 1.45rem; }
+  .osa-slider-field input { width: 100%; accent-color: var(--osa-range); cursor: pointer; min-block-size: 28px; }
+  .osa-slider-field input:focus-visible { outline-color: var(--osa-accent); }
   .osa-teaching-note { display: flex; align-items: flex-start; gap: calc(var(--osa-space-unit) * 3); color: var(--osa-muted); line-height: var(--osa-leading-reading); margin-top: calc(var(--osa-space-unit) * 4); }
   .osa-teaching-note p { font-size: var(--osa-explainer-text-caption); }
   .osa-note-icon { font-weight:var(--osa-weight-bold);font-size:var(--osa-explainer-text-label);line-height:var(--osa-leading-body);font-family:var(--osa-font-ui); flex: 0 0 1.15rem; height: 1.15rem; color: var(--osa-accent); border: 1px solid var(--osa-accent); text-align: center; border-radius: 50%; margin-top: calc(var(--osa-space-unit) * 0.5); }
@@ -255,10 +255,10 @@ const copy = (key: string) => t(lang, 'interactive.' + key);
   .osa-bar-a { background: var(--osa-a); }
   .osa-bar-b { background: var(--osa-b); }
   .osa-control-buttons { flex: 0 0 auto; display: flex; gap: calc(var(--osa-space-unit) * 2.5); }
-  .osa-control-btn { border: 1px solid var(--osa-line); background: var(--osa-surface); color: var(--osa-ink); border-radius: .65rem; cursor: pointer; padding: calc(var(--osa-space-unit) * 2.5) calc(var(--osa-space-unit) * 4); font-weight: var(--osa-weight-semibold); min-width: 5.5rem; }
-  .osa-control-btn:hover { filter: brightness(.96); }
-  .osa-control-primary { background: var(--osa-accent); color: var(--osa-surface); border-color: transparent; }
-  :global(html.dark) .osa-control-primary { color: #0c1b32; }
+  .osa-control-btn { --control-radius: .65rem; --control-border: var(--osa-line); --control-surface: var(--osa-surface); --control-ink: var(--osa-ink); --control-focus: var(--osa-accent); padding-inline: calc(var(--osa-space-unit) * 4); font-weight: var(--osa-weight-semibold); min-inline-size: 7rem; }
+  .osa-control-primary { --control-surface: var(--osa-accent); --control-ink: var(--osa-surface); --control-feedback: #252b75; }
+  :global(html.dark) .osa-control-primary { --control-ink: #0c1b32; --control-feedback: #e1e6ff; }
+  .osa-control-primary[data-playing] { --control-surface: color-mix(in oklab, var(--osa-accent), var(--control-feedback) 25%); }
   .osa-disclaimer { margin-top: calc(var(--osa-space-unit) * 6); color: var(--osa-muted); font-size: var(--osa-explainer-text-caption); line-height: var(--osa-leading-body); text-align: center; }
   .osa-disclaimer a { color: var(--osa-accent); font-weight: var(--osa-weight-semibold); margin-left: calc(var(--osa-space-unit) * 2); white-space: nowrap; }
   @media (max-width: 740px) {

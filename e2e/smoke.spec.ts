@@ -8,7 +8,7 @@ test.describe('OSA smoke tests', () => {
 
   test('theme toggle works', async ({ page }) => {
     await page.goto('en/');
-    const themeBtn = page.locator('button[aria-label="Toggle Theme"]').first();
+    const themeBtn = page.getByRole('button', { name: 'Dark mode' });
     await expect(themeBtn).toBeVisible();
 
     await themeBtn.click();

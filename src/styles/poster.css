@@ -390,17 +390,23 @@ img.img-placeholder::after {
 .osa-poster-preview-controls button {
   background: #7F9EE6;
   border: none;
-  color: #F3F7FF;
+  color: #17243d;
+  min-block-size: 32px;
+  min-inline-size: 32px;
   padding: calc(var(--osa-space-unit) * 2.5) calc(var(--osa-space-unit) * 6);
   border-radius: 4px;
   cursor: pointer;
   font-weight: var(--osa-weight-bold);
   font-size: var(--osa-preview-text-action);
+  transition: background-color 150ms ease;
 }
 
-.osa-poster-preview-controls button:hover {
-  background: #e5b128;
+@media (hover: hover) {
+  .osa-poster-preview-controls button:hover { background: #a9bdf0; }
 }
+
+.osa-poster-preview-controls button:active { background: #c7d4f5; }
+.osa-poster-preview-controls button:focus-visible { outline-color: #c7d4f5; }
 
 @media screen and (max-width: 640px) {
   .osa-poster-preview-controls {
@@ -427,7 +433,8 @@ img.img-placeholder::after {
 
 @media screen {
   .osa-poster-root {
-    min-height: 100vh;
+    position: relative;
+    block-size: 100%;
     background: #1a1a2e;
     overflow: auto;
   }

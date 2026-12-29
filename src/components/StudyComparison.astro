@@ -1,5 +1,7 @@
 ---
 import { t } from '../i18n';
+import { Icon } from 'astro-icon/components';
+import LangSwitcher from './LangSwitcher.astro';
 interface Props { lang: 'en' | 'zh'; }
 const { lang } = Astro.props;
 const txt = (key: string) => t(lang, 'compare.' + key);
@@ -13,7 +15,10 @@ const cards = [
 <div class="osa-study" data-osa-comparison data-lang={lang}>
   <nav class="study-topbar" aria-label={txt('navLabel')}>
     <a class="study-brand" href={root}><span class="study-brand-mark">O</span><span>OSA <small>EXPLORABLE PAPER</small></span></a>
-    <div class="study-topnav"><a href={root}>{txt('returnPaper')}</a><a href={import.meta.env.BASE_URL + '/' + (lang === 'en' ? 'zh' : 'en') + '/explore/'}>{lang === 'en' ? '中文' : 'EN'}</a></div>
+    <div class="study-topnav">
+      <a class="osa-control study-topnav-compare" href={root}>{txt('returnPaper')}</a>
+      <LangSwitcher />
+    </div>
   </nav>
   <div class="comparison-shell">
     <div class="comparison-hero">
@@ -48,7 +53,7 @@ const cards = [
             <div class="comparison-card-number">{card.id} / 02</div>
             <h2>{card.label}</h2>
             <p>{card.desc}</p>
-            <a class="comparison-open" href={base + card.kind + '/'}>{txt('open')} {card.id} <span aria-hidden="true">↗</span></a>
+            <a class="osa-control study-primary comparison-open" href={base + card.kind + '/'}>{txt('open')} {card.id}<Icon name="lucide:arrow-right" class="osa-control-icon" aria-hidden="true" /></a>
           </div>
         </article>
       ))}
@@ -83,7 +88,7 @@ const cards = [
           <textarea data-comparison-comment rows="4" placeholder={txt('placeholder')}></textarea>
         </label>
         <div class="comparison-form-bottom">
-          <button type="button" data-comparison-copy>{txt('copyFeedback')}</button>
+          <button class="osa-control study-primary" type="button" data-comparison-copy>{txt('copyFeedback')}</button>
           <span data-comparison-status role="status" aria-live="polite"></span>
         </div>
       </form>
@@ -148,7 +153,7 @@ const cards = [
   .comparison-card-number{color: #6575b5;letter-spacing: var(--osa-tracking-technical);font-weight:var(--osa-weight-strong);font-size:var(--osa-study-text-label);line-height:var(--osa-leading-body);font-family:var(--osa-font-ui);}
   .comparison-card h2{font-weight:var(--osa-weight-bold);font-size:var(--osa-study-text-section);line-height:var(--osa-leading-heading);font-family:var(--osa-font-editorial);margin: calc(var(--osa-space-unit) * 2) 0;}
   .comparison-card p{color: #627187;min-height: 63px;line-height: var(--osa-leading-reading);font-size: var(--osa-study-text-body-small);}
-  .osa-study .comparison-open{display: inline-flex;justify-content: space-between;align-items: center;gap: calc(var(--osa-space-unit) * 11);background: #344686;color: #fff;padding: calc(var(--osa-space-unit) * 3.5) calc(var(--osa-space-unit) * 5);font-weight: var(--osa-weight-bold);border-radius: 9px;margin-top: calc(var(--osa-space-unit) * 3.5);}
+  .comparison-open{gap: calc(var(--osa-space-unit) * 4);margin-top: calc(var(--osa-space-unit) * 3.5);}
   .comparison-constants{margin-top: calc(var(--osa-space-unit) * 15.5);border-top: 1px solid #dde6f0;padding-top: calc(var(--osa-space-unit) * 11);}
   .comparison-constants h2,.comparison-feedback h2{font-weight:var(--osa-weight-bold);font-size:var(--osa-study-text-section);line-height:var(--osa-leading-body);font-family:var(--osa-font-editorial);}
   .comparison-constants>p,.comparison-feedback>div>p{color: #657488;margin: calc(var(--osa-space-unit) * 3) 0 calc(var(--osa-space-unit) * 5.5);}
@@ -167,7 +172,6 @@ const cards = [
   .comparison-write{display: grid;gap: calc(var(--osa-space-unit) * 2.5);font-size: var(--osa-study-text-caption);font-weight: var(--osa-weight-bold);}
   .comparison-write textarea{border: 1px solid #ccd8e8;border-radius: 9px;resize: vertical;min-height: 110px;padding: calc(var(--osa-space-unit) * 3) calc(var(--osa-space-unit) * 3.5);background: #fff;color: #24344d;font-size: var(--osa-study-text-caption);}
   .comparison-form-bottom{display: flex;align-items: center;gap: calc(var(--osa-space-unit) * 3.5);flex-wrap: wrap;}
-  .comparison-form-bottom button{background: #344686;color: #fff;padding: calc(var(--osa-space-unit) * 3) calc(var(--osa-space-unit) * 5);border: 0;border-radius: 9px;font-weight: var(--osa-weight-bold);}
   .comparison-form-bottom span{font-size: var(--osa-study-text-meta);color: #5269a5;}
   .comparison-source{border-top: 1px solid #e2e8f2;margin-top: calc(var(--osa-space-unit) * 14.5);padding-top: calc(var(--osa-space-unit) * 5.5);display: flex;justify-content: space-between;gap: calc(var(--osa-space-unit) * 4.5);color: #77859a;font-size: var(--osa-study-text-meta);}
   .comparison-source a{font-weight: var(--osa-weight-bold);color: #495cba;}

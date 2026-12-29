@@ -11,8 +11,8 @@ const title = t(lang, 'slides.title');
 const description = t(lang, 'slides.description');
 const iframeTitle = t(lang, 'slides.title');
 ---
-<Layout title={title} description={description} showFooter={false}>
-  <!-- iframe wrapper: fixed height, overflow hidden so scaled iframe doesn't cause page scroll -->
+<Layout title={title} description={description} showFooter={false} class="osa-slides-page">
+  <!-- The slide canvas fills the space under the project navigation. -->
   <div class="slides-viewport">
     <div class="slides-scaler" id="slides-scaler">
       <iframe
@@ -31,23 +31,16 @@ const iframeTitle = t(lang, 'slides.title');
       <button id="zoom-out" title={`${t(lang, 'slides.zoomOut')} (−)`} aria-label={t(lang, 'slides.zoomOut')}>−</button>
       <button id="zoom-in" title={`${t(lang, 'slides.zoomIn')} (+)`} aria-label={t(lang, 'slides.zoomIn')}>+</button>
     </div>
-    <button id="zoom-fit" class="active" title={`${t(lang, 'slides.fitScreen')} (0)`} aria-label={t(lang, 'slides.fitScreen')}>{t(lang, 'slides.fitScreen')}</button>
+    <button id="zoom-fit" aria-pressed="true" title={`${t(lang, 'slides.fitScreen')} (0)`} aria-label={t(lang, 'slides.fitScreen')}>{t(lang, 'slides.fitScreen')}</button>
     <div class="divider"></div>
     <button id="print-btn" title={`${t(lang, 'slides.printPdf')} (P)`} aria-label={t(lang, 'slides.printPdf')}>{t(lang, 'slides.printPdf')}</button>
   </div>
 </Layout>
 
 <style>
-  html, body {
-    overflow: hidden;
-  }
-
   .slides-viewport {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: absolute;
+    inset: 0;
     overflow: hidden;
     background: #0a0a0a;
   }
@@ -113,8 +106,8 @@ const iframeTitle = t(lang, 'slides.title');
     color: #e2e8f0;
     cursor: pointer;
     font-size: var(--osa-explainer-text-caption);
-    width: 2rem;
-    height: 2rem;
+    min-width: 32px;
+    min-height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -123,15 +116,25 @@ const iframeTitle = t(lang, 'slides.title');
     line-height: var(--osa-leading-none);
   }
 
-  .controls button:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.2);
+  @media (hover: hover) {
+    .controls button:not(:disabled):hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
   }
 
-  .controls button.active {
+  .controls button[aria-pressed="true"] {
     background: rgba(134, 31, 65, 0.5);
     border-color: rgba(134, 31, 65, 0.8);
     color: #fda4af;
+  }
+
+  .controls button:not(:disabled):active { background: rgba(255, 255, 255, 0.24); }
+  .controls button:focus-visible { outline-color: #fda4af; }
+  .controls button:disabled { opacity: 0.48; cursor: default; }
+
+  @media (max-width: 360px) {
+    .controls-label, .divider { display: none; }
   }
 
   .divider {
@@ -159,91 +162,63 @@ const iframeTitle = t(lang, 'slides.title');
 </style>
 
 <script>
-  // Modern web-design pattern: typed helper + early return.
-  // Avoids 7 non-null assertions (!) which would crash at runtime if
-  // any of the DOM nodes were missing.
-  function $<T extends Element = HTMLElement>(id: string): T | null {
-    return document.getElementById(id) as T | null;
-  }
-
-  const scaler = $<HTMLElement>('slides-scaler');
-  const iframe = $<HTMLIFrameElement>('slides-iframe');
-  const zoomLevelEl = $<HTMLElement>('zoom-level');
-  const zoomInBtn = $<HTMLButtonElement>('zoom-in');
-  const zoomOutBtn = $<HTMLButtonElement>('zoom-out');
-  const zoomFitBtn = $<HTMLButtonElement>('zoom-fit');
-  const printBtn = $<HTMLButtonElement>('print-btn');
-
-  if (!scaler || !iframe || !zoomLevelEl || !zoomInBtn || !zoomOutBtn || !zoomFitBtn || !printBtn) {
-    console.error('[slides] missing required DOM nodes; aborting zoom script');
-  } else {
-    // The guard above proves all 7 elements are non-null. TS strict
-    // doesn't narrow through the || chain, so use local consts
-    // with non-null assertions here (safe because of the guard).
-    const s = scaler!;
-    const ifr = iframe!;
-    const zl = zoomLevelEl!;
-    const zi = zoomInBtn!;
-    const zo = zoomOutBtn!;
-    const zf = zoomFitBtn!;
-    const pb = printBtn!;
-    const fitLabel = zl.dataset.fitLabel ?? 'Fit';
-
   const zoomSteps = [0.2, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
-  let currentZoomIndex = -1; // -1 = fit
+  let shortcuts: AbortController | undefined;
 
-  function clearActiveButtons() {
-    [zi, zo, zf].forEach(b => b.classList.remove('active'));
-  }
+  function initializeControls() {
+    if (shortcuts) return;
+    const scaler = document.getElementById('slides-scaler');
+    const iframe = document.querySelector<HTMLIFrameElement>('#slides-iframe');
+    const zoomLevel = document.getElementById('zoom-level');
+    const zoomIn = document.querySelector<HTMLButtonElement>('#zoom-in');
+    const zoomOut = document.querySelector<HTMLButtonElement>('#zoom-out');
+    const fit = document.getElementById('zoom-fit');
+    const print = document.getElementById('print-btn');
+    if (!scaler || !iframe || !zoomLevel || !zoomIn || !zoomOut || !fit || !print) return;
 
-  function setZoom(index: number) {
-    currentZoomIndex = index;
-    clearActiveButtons();
-    if (index === -1) {
-      s.style.transform = '';
-      s.style.width = '';
-      zl.textContent = fitLabel;
-      zf.classList.add('active');
-    } else {
-      const z = zoomSteps[index];
-      s.style.transform = `scale(${z})`;
-      // Width must expand to accommodate scaled iframe so no clipping
-      s.style.width = `${(100 / z)}%`;
-      zl.textContent = `${Math.round(z * 100)}%`;
-    }
-  }
+    const fitLabel = zoomLevel.dataset.fitLabel ?? 'Fit';
+    let currentIndex = -1;
+    const setZoom = (index: number) => {
+      currentIndex = index;
+      const scale = zoomSteps[index];
+      scaler.style.transform = scale ? `scale(${scale})` : '';
+      // Counter-scale the iframe width so the visible area stays filled.
+      scaler.style.width = scale ? `${100 / scale}%` : '';
+      zoomLevel.textContent = scale ? `${Math.round(scale * 100)}%` : fitLabel;
+      fit.setAttribute('aria-pressed', String(index === -1));
+      zoomIn.disabled = index === zoomSteps.length - 1;
+    };
 
-  zi.addEventListener('click', () => {
-    if (currentZoomIndex === -1) setZoom(0); // start at 20%
-    else if (currentZoomIndex < zoomSteps.length - 1) setZoom(currentZoomIndex + 1);
-  });
-
-  zo.addEventListener('click', () => {
-    if (currentZoomIndex === -1) setZoom(2); // start at 75%
-    else if (currentZoomIndex > 0) setZoom(currentZoomIndex - 1);
-    else if (currentZoomIndex === 0) setZoom(-1);
-  });
-
-  zf.addEventListener('click', () => setZoom(-1));
-
-  pb.addEventListener('click', () => {
-    const printWindow = window.open(ifr.src, '_blank');
-    if (printWindow) {
-      const doPrint = () => printWindow.print();
-      if (printWindow.document.readyState === 'complete') {
-        doPrint();
-      } else {
-        printWindow.addEventListener('load', doPrint);
+    zoomIn.addEventListener('click', () => setZoom(currentIndex + 1));
+    zoomOut.addEventListener('click', () => setZoom(currentIndex === -1 ? 2 : currentIndex - 1));
+    fit.addEventListener('click', () => setZoom(-1));
+    print.addEventListener('click', () => {
+      const printWindow = window.open(iframe.src, '_blank');
+      if (printWindow) {
+        const doPrint = () => printWindow.print();
+        if (printWindow.document.readyState === 'complete') doPrint();
+        else printWindow.addEventListener('load', doPrint);
       }
-    }
-  });
+    });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomInBtn.click(); }
-    if (e.key === '-') { e.preventDefault(); zoomOutBtn.click(); }
-    if (e.key === '0') { e.preventDefault(); setZoom(-1); }
-    if (e.key === 'p' || e.key === 'P') { e.preventDefault(); printBtn.click(); }
-  });
+    shortcuts = new AbortController();
+    document.addEventListener('keydown', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      switch (event.key.toLowerCase()) {
+        case '+':
+        case '=': event.preventDefault(); zoomIn.click(); break;
+        case '-': event.preventDefault(); zoomOut.click(); break;
+        case '0': event.preventDefault(); fit.click(); break;
+        case 'p': event.preventDefault(); print.click(); break;
+      }
+    }, { signal: shortcuts.signal });
   }
+
+  initializeControls();
+  document.addEventListener('astro:page-load', initializeControls);
+  document.addEventListener('astro:before-swap', () => {
+    shortcuts?.abort();
+    shortcuts = undefined;
+  });
 </script>

@@ -208,7 +208,7 @@ function mount(): void {
     if (timer !== undefined) window.clearInterval(timer);
     timer = undefined;
     play.textContent = prefersReducedMotion ? nextText : playText;
-    play.setAttribute('aria-pressed', 'false');
+    play.removeAttribute('data-playing');
   };
 
   const refreshApfe = (): void => {
@@ -242,7 +242,7 @@ function mount(): void {
     if (timer !== undefined) { stop(); return; }
     if (Number(slider.value) >= 30) slider.value = '0';
     play.textContent = pauseText;
-    play.setAttribute('aria-pressed', 'true');
+    play.setAttribute('data-playing', '');
     timer = window.setInterval(() => {
       const next = Number(slider.value) + 1;
       slider.value = String(Math.min(30, next));

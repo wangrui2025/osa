@@ -1,5 +1,6 @@
 ---
 import MethodExplorer from './MethodExplorer.astro';
+import LangSwitcher from './LangSwitcher.astro';
 import { t } from '../i18n';
 import { getAcademicImage } from '../utils/cdn';
 interface Props { lang: 'en' | 'zh'; variant: 'video-first' | 'network-first'; }
@@ -14,10 +15,10 @@ const figOverview = getAcademicImage('publications/cvpr2026-osa/fig/Met/fig_over
   <nav class="study-topbar" aria-label={copy('navLabel')}>
     <a class="study-brand" href={import.meta.env.BASE_URL + '/' + lang + '/'}><span class="study-brand-mark">O</span><span>OSA <small>EXPLORABLE PAPER</small></span></a>
     <div class="study-topnav">
-      <a href={base} class="study-topnav-compare">{copy('compareLink')}</a>
-      <a href={base + 'video-first/'} aria-current={isVideo ? 'page' : undefined}>A · {copy('videoShort')}</a>
-      <a href={base + 'network-first/'} aria-current={!isVideo ? 'page' : undefined}>B · {copy('networkShort')}</a>
-      <a href={import.meta.env.BASE_URL + '/' + (lang === 'en' ? 'zh' : 'en') + '/explore/' + variant + '/'}>{lang === 'en' ? '中文' : 'EN'}</a>
+      <a class="osa-control study-topnav-compare" href={base}>{copy('compareLink')}</a>
+      <a class="osa-control" href={base + 'video-first/'} aria-current={isVideo ? 'page' : undefined}>A · {copy('videoShort')}</a>
+      <a class="osa-control" href={base + 'network-first/'} aria-current={!isVideo ? 'page' : undefined}>B · {copy('networkShort')}</a>
+      <LangSwitcher />
     </div>
   </nav>
   <div class="study-main">
@@ -49,10 +50,10 @@ const figOverview = getAcademicImage('publications/cvpr2026-osa/fig/Met/fig_over
             <div class="study-scan-overlay"><span class="study-scan-tag">{copy('toyMask')}</span><span class="study-scan-corner">{copy('scanCorner')}</span></div>
           </div>
           <div class="study-playline">
-            <button type="button" data-study-play class="study-play" aria-label={copy('play')} aria-pressed="false"><span data-play-icon aria-hidden="true">▶</span><span data-play-label>{copy('play')}</span></button>
+            <button type="button" data-study-play class="osa-control study-play"><span data-play-icon aria-hidden="true">▶</span><span data-play-label>{copy('play')}</span></button>
             <label for={'study-time-' + variant}>{copy('timeLabel')}</label>
             <input id={'study-time-' + variant} data-study-time type="range" min="0" max="30" value="0" step="1" aria-label={copy('timeLabel')}/>
-            <button type="button" data-study-reset class="study-plain-button">{copy('reset')}</button>
+            <button type="button" data-study-reset class="osa-control study-plain-button">{copy('reset')}</button>
           </div>
           <p class="study-media-note">{copy('scanNote')}</p>
           <aside class="study-motion-explainer">
@@ -108,7 +109,7 @@ const figOverview = getAcademicImage('publications/cvpr2026-osa/fig/Met/fig_over
           </svg>
           <label for={'study-angle-' + variant}>{copy('angleLabel')} <output data-angle-readout>70°</output></label>
           <input id={'study-angle-' + variant} data-study-angle type="range" min="0" max="90" step="1" value="70"/>
-          <div class="study-preset-row"><button type="button" data-study-preset="90">90° · {copy('orthogonal')}</button><button type="button" data-study-preset="10">10° · {copy('nearlySame')}</button></div>
+          <div class="study-preset-row"><button class="osa-control" type="button" data-study-preset="90" aria-pressed="false">90° · {copy('orthogonal')}</button><button class="osa-control" type="button" data-study-preset="10" aria-pressed="false">10° · {copy('nearlySame')}</button></div>
         </div>
         <div class="study-geometry-explanation">
           <div class="study-stat-pair"><div><span>{copy('sigmaLabel')}</span><strong data-sigma-readout>0.811</strong><small>{copy('sigmaShort')}</small></div><div><span>{copy('conditionLabel')}</span><strong data-condition-readout>1.43</strong><small>{copy('conditionShort')}</small></div></div>

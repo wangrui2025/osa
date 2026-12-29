@@ -1,14 +1,18 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { t } from '../i18n';
+const label = t(Astro.currentLocale === 'zh' ? 'zh' : 'en', 'darkMode');
 ---
 
 <button
+  type="button"
   id="theme-toggle"
   data-action="theme-toggle"
-  class="bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-full p-2 transition-colors border border-gray-300 dark:border-gray-600"
-  title="Toggle Theme"
-  aria-label="Toggle Theme"
+  class="osa-control osa-theme"
+  title={label}
+  aria-label={label}
+  aria-pressed="false"
 >
-  <Icon name="lucide:sun" class="w-4 h-4 hidden dark:block" />
-  <Icon name="lucide:moon" class="w-4 h-4 block dark:hidden" />
+  <Icon name="lucide:sun" class="osa-control-icon block dark:hidden" aria-hidden="true" />
+  <Icon name="lucide:moon" class="osa-control-icon hidden dark:block" aria-hidden="true" />
 </button>

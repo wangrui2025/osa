@@ -11,8 +11,10 @@ document.addEventListener('click', (event: Event) => {
   const target = event.target as HTMLElement;
 
   // Theme toggle
-  if (target.closest('[data-action="theme-toggle"]')) {
+  const themeToggle = target.closest('[data-action="theme-toggle"]');
+  if (themeToggle) {
     const isDark = document.documentElement.classList.toggle('dark');
+    themeToggle.setAttribute('aria-pressed', String(isDark));
     try {
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     } catch {}

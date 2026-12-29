@@ -9,6 +9,6 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as 'en' | 'zh';
 const title = lang === 'zh' ? 'OSA 交互式论文 · A/B 预览' : 'OSA Interactive Paper · A/B previews';
 ---
-<Layout title={title} noindex>
+<Layout title={title} noindex studyNavigation>
   <StudyComparison lang={lang}/>
 </Layout>

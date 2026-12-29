@@ -76,12 +76,12 @@ pre, code, kbd, samp { font-family: var(--osa-font-code); }
 sup, sub { font-size: var(--osa-text-sup); line-height: var(--osa-leading-none); }
 }
 
-a {
+a:where(:not(.osa-control)) {
   color: var(--color-primary);
   transition: color 0.2s;
 }
 
-a:hover {
+a:where(:not(.osa-control)):hover {
   color: var(--color-primary-dark);
 }
 
@@ -117,11 +117,11 @@ a:focus-visible,
   outline-offset: 3px;
 }
 
-.dark a {
+.dark a:where(:not(.osa-control)) {
   color: oklch(70% 0.17 250);
 }
 
-.dark a:hover {
+.dark a:where(:not(.osa-control)):hover {
   color: oklch(75% 0.17 250);
 }
 
@@ -170,33 +170,163 @@ a:focus-visible,
   box-shadow: 0 4px 20px oklch(0% 0 0 / 0.3);
 }
 
-/* Action button (GDKVM pill style) ------------------------------------------ */
-.action-btn {
+/* Project navigation and research actions --------------------------------- */
+.osa-control {
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--osa-space-unit) * 2);
-  padding: calc(var(--osa-space-unit) * 2.5) calc(var(--osa-space-unit) * 5);
-  border-radius: 9999px;
-  font-weight: var(--osa-weight-medium);
+  justify-content: center;
+  gap: calc(var(--osa-space-unit) * 1.5);
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: calc(var(--osa-space-unit) * 1.5) calc(var(--osa-space-unit) * 2.5);
+  border: 1px solid var(--control-border, transparent);
+  border-radius: var(--control-radius, 0.45rem);
+  background-color: var(--control-surface, transparent);
+  color: var(--control-ink, inherit);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+@media (hover: hover) {
+  .osa-control:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--control-surface, transparent), var(--control-feedback, currentColor) 12%);
+  }
+}
+
+.osa-control:not(:disabled):active {
+  background-color: color-mix(in oklab, var(--control-surface, transparent), var(--control-feedback, currentColor) 22%);
+  box-shadow: inset 0 0 0 1px var(--control-feedback, currentColor);
+}
+
+:is(a, button).osa-control:focus-visible {
+  outline-color: var(--control-focus, var(--color-primary));
+  border-radius: var(--control-radius, 0.45rem);
+}
+
+.osa-control:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.osa-control-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+  pointer-events: none;
+}
+
+.osa-site-header {
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font: var(--osa-weight-semibold) var(--osa-text-action)/var(--osa-leading-compact) var(--osa-font-ui);
+}
+
+.dark .osa-site-header {
+  --control-feedback: var(--color-blue-300);
+  --control-focus: var(--color-blue-300);
+  border-color: var(--color-border-dark);
+  background: var(--bg-color);
+}
+
+.osa-site-bar,
+.osa-site-nav,
+.osa-site-preferences {
+  display: flex;
+  align-items: center;
+}
+
+.osa-site-bar {
+  max-inline-size: var(--osa-width-page);
+  margin-inline: auto;
+  padding: calc(var(--osa-space-unit) * 2) calc(var(--osa-space-unit) * 4);
+  gap: calc(var(--osa-space-unit) * 1.5);
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.osa-site-nav {
+  gap: var(--osa-space-unit);
+}
+
+.osa-site-name {
+  margin-inline-end: var(--osa-space-unit);
+  padding-inline-end: calc(var(--osa-space-unit) * 2.5);
+  border-inline-end: 1px solid var(--color-border);
+  font-weight: var(--osa-weight-bold);
+  color: var(--color-primary);
+}
+
+.dark .osa-site-name {
+  border-color: var(--color-border-dark);
+  color: var(--color-blue-300);
+}
+
+.osa-site-nav [aria-current="page"],
+.osa-theme[aria-pressed="true"] {
+  --control-ink: var(--color-primary);
+  --control-surface: color-mix(in oklab, var(--control-ink) 9%, transparent);
+}
+
+.dark .osa-site-nav [aria-current="page"],
+.dark .osa-theme[aria-pressed="true"] {
+  --control-ink: var(--color-blue-300);
+}
+
+.osa-site-nav [aria-current="page"] {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.32em;
+}
+
+.osa-site-preferences {
+  margin-inline-start: auto;
+  gap: calc(var(--osa-space-unit) * 1.5);
+}
+
+.osa-site-preferences .osa-control {
+  --control-border: var(--color-border);
+}
+
+.dark .osa-site-preferences .osa-control {
+  --control-border: var(--color-border-dark);
+}
+
+.osa-site-preferences .osa-theme[aria-pressed="true"] {
+  --control-border: var(--control-ink);
+}
+
+@media (max-width: 36rem) {
+  .osa-site-bar { padding-inline: calc(var(--osa-space-unit) * 3); }
+}
+
+.action-btn {
+  --control-radius: 9999px;
+  --control-surface: var(--color-gray-800);
+  --control-ink: white;
+  --control-feedback: var(--color-blue-200);
+  min-block-size: 38px;
+  padding-inline: calc(var(--osa-space-unit) * 4);
   font-size: var(--osa-text-action);
-  transition: all 0.2s ease;
-  background-color: oklch(30% 0 0);
-  color: white;
-  border: none;
+  font-weight: var(--osa-weight-semibold);
 }
 
 .dark .action-btn {
-  background-color: oklch(90% 0 0);
-  color: oklch(20% 0 0);
+  --control-surface: var(--color-gray-200);
+  --control-ink: var(--color-gray-900);
+  --control-feedback: var(--color-blue-500);
+  --control-focus: var(--color-blue-300);
 }
 
-.action-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px oklch(0% 0 0 / 0.15);
-}
-
-.dark .action-btn:hover {
-  box-shadow: 0 4px 12px oklch(0% 0 0 / 0.3);
+@media screen {
+  :is(.osa-poster-page, .osa-slides-page) body {
+    block-size: 100dvh;
+    min-block-size: 0;
+  }
+  :is(.osa-poster-page, .osa-slides-page) #main-content {
+    position: relative;
+    min-block-size: 0;
+    overflow: hidden;
+  }
 }
 
 /* Figure card --------------------------------------------------------------- */
@@ -293,6 +423,8 @@ pre {
 
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
   *,
   *::before,
   *::after {
@@ -309,7 +441,7 @@ pre {
   html, body { background: white !important; color: #000 !important; }
 
   /* Hide non-content UI */
-  html:not(.osa-poster-page) nav, html:not(.osa-poster-page) footer, .skip-link { display: none !important; }
+  html:not(.osa-poster-page) nav, html:not(.osa-poster-page) footer, .skip-link, .osa-site-header { display: none !important; }
   [aria-label*="toggle" i], [aria-label*="Toggle" i], [aria-label*="切换" i] {
     display: none !important;
   }

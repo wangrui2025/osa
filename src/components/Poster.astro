@@ -229,20 +229,14 @@ const figExp = getAcademicImage('publications/cvpr2026-osa/fig/Exp/image.png');
   const MAX_ZOOM = 1.0;
 
   function fitToScreen() {
+    const viewport = document.querySelector('.osa-poster-root');
+    if (!viewport) return;
     const controls = document.getElementById('previewControls');
     const padding = 40;
     const controlsH = controls ? controls.offsetHeight : 60;
-    const availW = Math.max(window.innerWidth - padding, 200);
-    const availH = Math.max(window.innerHeight - padding - controlsH, 200);
-    const scale = Math.min(availW / POSTER_W, availH / POSTER_H, 1);
-    currentScale = Math.max(scale, MIN_ZOOM);
-    applyZoom();
-  }
-
-  function fitWidth() {
-    const padding = 40;
-    const availW = Math.max(window.innerWidth - padding, 200);
-    currentScale = Math.min(Math.max(availW / POSTER_W, MIN_ZOOM), MAX_ZOOM);
+    const availW = Math.max(viewport.clientWidth - padding, 1);
+    const availH = Math.max(viewport.clientHeight - padding - controlsH, 1);
+    currentScale = Math.min(availW / POSTER_W, availH / POSTER_H, MAX_ZOOM);
     applyZoom();
   }
 
@@ -253,35 +247,30 @@ const figExp = getAcademicImage('publications/cvpr2026-osa/fig/Exp/image.png');
     applyZoom();
   }
   function zoomOut() {
-    currentScale = Math.max(currentScale / 1.2, MIN_ZOOM);
+    currentScale = Math.max(currentScale / 1.2, Math.min(currentScale, MIN_ZOOM));
     applyZoom();
   }
   function applyZoom() {
     const wrapper = document.getElementById('posterWrapper');
+    const viewport = wrapper?.parentElement;
     const controlsH = document.getElementById('previewControls')?.offsetHeight ?? 60;
-    if (!wrapper) {
-      console.error('[poster.astro] #posterWrapper missing; aborting applyZoom');
-      return;
-    }
+    if (!wrapper || !viewport) return;
     const scaledH = POSTER_H * currentScale;
     const scaledW = POSTER_W * currentScale;
     wrapper.style.transformOrigin = 'top left';
     wrapper.style.transform = `scale(${currentScale})`;
-    wrapper.style.left = `${Math.max((window.innerWidth - scaledW) / 2, 10)}px`;
-    if (scaledH + controlsH + 40 <= window.innerHeight) {
-      wrapper.style.top = `${Math.max((window.innerHeight - scaledH - controlsH) / 2, 10)}px`;
-    } else {
-      wrapper.style.top = '10px';
-    }
+    wrapper.style.left = `${Math.max((viewport.clientWidth - scaledW) / 2, 10)}px`;
+    wrapper.style.top = `${Math.max((viewport.clientHeight - scaledH - controlsH) / 2, 10)}px`;
     const zoomLevelEl = document.getElementById('zoomLevel');
     if (zoomLevelEl) zoomLevelEl.textContent = Math.round(currentScale * 100) + '%';
   }
 
-  window.addEventListener('load', () => { requestAnimationFrame(fitWidth); });
-  window.addEventListener('resize', () => { requestAnimationFrame(fitWidth); });
+  document.addEventListener('astro:page-load', fitToScreen);
+  fitToScreen();
+  window.addEventListener('resize', fitToScreen);
 
   document.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest('[data-action]');
+    const btn = (e.target as HTMLElement).closest('#previewControls button[data-action]');
     if (!btn) return;
     switch (btn.getAttribute('data-action')) {
       case 'zoom-in': zoomIn(); break;

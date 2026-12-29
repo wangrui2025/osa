@@ -2,10 +2,11 @@
 import '@fontsource/noto-sans/400.css';
 import '@fontsource/noto-sans/700.css';
 import { ClientRouter } from 'astro:transitions';
-import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import LangSwitcher from '../components/LangSwitcher.astro';
 import Footer from '../components/Footer.astro';
+import { t } from '../i18n';
 import '../styles/global.css';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
   showFooter?: boolean;
   structuredData?: object;
   noindex?: boolean;
+  studyNavigation?: boolean;
   class?: string;
 }
 
@@ -34,6 +36,7 @@ const {
   showFooter = true,
   structuredData,
   noindex = false,
+  studyNavigation = false,
   class: className,
 } = Astro.props;
 
@@ -41,6 +44,11 @@ const lang = Astro.currentLocale === 'zh' ? 'zh' : 'en';
 const structuredDataJson = structuredData ? JSON.stringify(structuredData) : null;
 const defaultOgImage = `${import.meta.env.BASE_URL}/images/og-home-${lang}.png`;
 const ogImage = new URL(image ?? defaultOgImage, Astro.site).href;
+const navigation = [
+  { path: '/', label: 'paperLabel' },
+  { path: 'poster', label: 'posterLabel' },
+  { path: 'slides', label: 'slidesLabel' },
+];
 ---
 
 <!DOCTYPE html>
@@ -68,13 +76,16 @@ const ogImage = new URL(image ?? defaultOgImage, Astro.site).href;
     <script is:inline>
       (function() {
         function applyTheme() {
-          const theme = localStorage.getItem('theme')
-            || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-          document.documentElement.classList.toggle('dark', theme === 'dark');
+          let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          try { theme = localStorage.getItem('theme') || theme; } catch {}
+          const isDark = theme === 'dark';
+          document.documentElement.classList.toggle('dark', isDark);
+          document.querySelector('[data-action="theme-toggle"]')?.setAttribute('aria-pressed', String(isDark));
           const meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', theme === 'dark' ? '#111827' : '#ffffff');
         }
         applyTheme();
+        document.addEventListener('DOMContentLoaded', applyTheme, { once: true });
         document.addEventListener('astro:after-swap', applyTheme);
       })();
     </script>
@@ -131,12 +142,26 @@ const ogImage = new URL(image ?? defaultOgImage, Astro.site).href;
     )}
   </head>
   <body class="bg-white text-gray-700 dark:bg-gray-900 dark:text-gray-200 transition-colors min-h-screen flex flex-col">
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-    <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
-      <ThemeToggle />
-      <LangSwitcher />
-    </div>
-    <main id="main-content" class="flex-1">
+    <a href="#main-content" class="skip-link">{t(lang, 'skipContent')}</a>
+    {!studyNavigation && (
+      <header class="osa-site-header">
+        <div class="osa-site-bar">
+          <nav class="osa-site-nav" aria-label={t(lang, 'projectNavigation')}>
+            <span class="osa-site-name">OSA</span>
+            {navigation.map(({ path, label }) => {
+              const href = getRelativeLocaleUrl(lang, path);
+              const current = Astro.url.pathname.replace(/\/$/, '') === href.replace(/\/$/, '');
+              return <a class="osa-control" href={href} aria-current={current ? 'page' : undefined}>{t(lang, label)}</a>;
+            })}
+          </nav>
+          <div class="osa-site-preferences">
+            <LangSwitcher />
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+    )}
+    <main id="main-content" class="flex-1" tabindex="-1">
       <slot />
     </main>
     {showFooter && <Footer />}
